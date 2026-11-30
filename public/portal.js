@@ -767,23 +767,26 @@
     var ref=satOnOrBefore(today());
     if(st.ultima&&(ref-st.ultima)/864e5>=14) h+='<p class="alert red">Dois sábados seguidos sem check-in. Volte neste sábado: nunca falhar dois seguidos.</p>';
     h+='<div class="actions"><button class="main" data-go="sabado">Abrir o sábado</button><button class="ghost" data-go="checkin">Fazer check-in</button></div>';
-    h+=desejoHtml();
-    h+=muralResumo();
-    h+='<h2>Caixinhas</h2><div class="grid2">';
-    h+=goal('Reserva',S.saldos.reserva,S.cfg.reservaMeta,'var(--blue)','meta a definir');
-    h+=goal(META(),S.saldos.lance,S.cfg.lanceMeta,'var(--amber)');
-    h+=goal('Apartamento',S.saldos.apto,S.cfg.aptoMeta,'var(--plum)');
-    h+=goal('Carro dos sonhos',S.saldos.carro,S.cfg.carroMeta,'var(--plum)');
-    h+='</div>';
-    h+='<div class="grid2"><div class="stat"><span>ARCA investida</span><b class="num">'+money(arcaTotal())+'</b></div><div class="stat"><span>ARCA – a investir</span><b class="num">'+money(S.saldos.arcaInvestir)+'</b>'+(S.saldos.arcaInvestir>0?'<span>comprar na segunda ou terça</span>':'')+'</div></div>';
-    h+=conferenciaAviso();
-    h+='<div class="actions"><button type="button" class="ghost" data-go="caixinhas">Abrir caixinhas</button></div>';
+    var tirarH2=function(x){return x.replace(/^\s*<h2[^>]*>[\s\S]*?<\/h2>/,'')};
+    var hd=desejoHtml(); h+=gaveta('inicio:desejo','Quero comprar','Veja quanto custa em trabalho antes de comprar',hd);
+    var nS=sonhosLista().length; h+=gaveta('inicio:mural','Mural dos sonhos',nS+' sonho'+(nS===1?'':'s')+' com foto e meta',tirarH2(muralResumo()));
+    var hc='<div class="grid2">';
+    hc+=goal('Reserva',S.saldos.reserva,S.cfg.reservaMeta,'var(--blue)','meta a definir');
+    hc+=goal(META(),S.saldos.lance,S.cfg.lanceMeta,'var(--amber)');
+    hc+=goal('Apartamento',S.saldos.apto,S.cfg.aptoMeta,'var(--plum)');
+    hc+=goal('Carro dos sonhos',S.saldos.carro,S.cfg.carroMeta,'var(--plum)');
+    hc+='</div>';
+    hc+='<div class="grid2"><div class="stat"><span>ARCA investida</span><b class="num">'+money(arcaTotal())+'</b></div><div class="stat"><span>ARCA – a investir</span><b class="num">'+money(S.saldos.arcaInvestir)+'</b>'+(S.saldos.arcaInvestir>0?'<span>comprar na segunda ou terça</span>':'')+'</div></div>';
+    hc+=conferenciaAviso();
+    hc+='<div class="actions"><button type="button" class="ghost" data-go="caixinhas">Abrir caixinhas</button></div>';
+    h+=gaveta('inicio:caixinhas','Caixinhas',money(patrimonio())+' guardados no total',hc);
     var faltam=M.length-ok;
-    h+='<h2>Marcos · '+ok+' conquistado'+(ok===1?'':'s')+'</h2><div class="card"><div class="marcos">';
-    M.forEach(function(m){ if(m[1]) h+='<div class="ok"><span class="mark" aria-hidden="true"></span>'+esc(m[0])+'</div>'; });
-    if(!ok) h+='<p class="note" style="grid-column:1/-1;margin:0">O primeiro marco aparece quando você chegar lá.</p>';
-    if(faltam>0) h+='<div class="marco-surpresa" style="grid-column:1/-1"><span class="caixa-surpresa" aria-hidden="true">?</span>'+faltam+' '+(faltam===1?'marco surpresa':'marcos surpresa')+' pela frente. Cada um se revela quando você chega nele.</div>';
-    h+='</div></div>';
+    var hm='<div class="card"><div class="marcos">';
+    M.forEach(function(m){ if(m[1]) hm+='<div class="ok"><span class="mark" aria-hidden="true"></span>'+esc(m[0])+'</div>'; });
+    if(!ok) hm+='<p class="note" style="grid-column:1/-1;margin:0">O primeiro marco aparece quando você chegar lá.</p>';
+    if(faltam>0) hm+='<div class="marco-surpresa" style="grid-column:1/-1"><span class="caixa-surpresa" aria-hidden="true">?</span>'+faltam+' '+(faltam===1?'marco surpresa':'marcos surpresa')+' pela frente. Cada um se revela quando você chega nele.</div>';
+    hm+='</div></div>';
+    h+=gaveta('inicio:marcos','Marcos',ok+' conquistado'+(ok===1?'':'s')+(faltam>0?' · '+faltam+' surpresa'+(faltam===1?'':'s'):''),hm);
     h+='<button type="button" class="fab" data-act="desejo-open">Quero comprar…</button>';
     h+='<div class="fab-space"></div></div>';
     return h;
@@ -1447,7 +1450,7 @@
   }
   function tAjustes(){
     if(view.memTela) return tMemoria();
-    var C=S.cfg, h='<h1>Ajustes</h1>'+contaHtml()+'<h2 style="margin-top:28px">Os números da sua cascata</h2><p class="sub">Os números que movem o portal inteiro.</p>';
+    var C=S.cfg, h='<h1>Ajustes</h1>'+contaHtml()+'<p class="secao-rotulo">Configurações</p>';
     var dinheiroCfg={entrada:1,consorcio:1,lanceMensal:1,lanceMeta:1,reservaMeta:1,metaMilhao:1,aptoMeta:1,carroMeta:1,cambio:1};
     var qtdCfg={idade:1};
     var F=[['entrada','Entrada por mês (R$)'],['consorcio',FUND()?'Parcela do consórcio':'Contas fixas por mês'],['lanceMensal','Por mês para: '+META()],['lanceMeta','Meta: '+META()],['reservaMeta','Meta da reserva (6 meses de custo)'],['pctReserva','% da sobra para a Reserva (0 a 1)'],['taxa','Rendimento real ao ano (0,05 = 5%)'],['idade','Sua idade'],['metaMilhao','Meta de patrimônio'],['aptoMeta','Meta do apartamento'],['carroMeta','Meta do carro'],['cambio','Dólar líquido (R$)']];
@@ -2187,12 +2190,10 @@
     h+='<div class="cx-list">';
     CAIXAS.forEach(function(c){
       var saldo=num(S.saldos[c.id]), meta=c.meta?num(S.cfg[c.meta]):0, pc=meta>0?Math.min(100, saldo/meta*100):0;
-      h+='<article class="card cx-card cx-'+c.tom+'" style="--cx:'+c.cor+'" aria-label="'+esc(c.nome)+'">';
-      h+='<div class="cx-head"><span class="cx-ico" aria-hidden="true"></span><div><h2>'+esc(c.nome)+'</h2><p>'+esc(c.funcao)+'</p></div></div>';
-      h+='<p class="cx-saldo num">'+money(saldo)+'</p>';
-      if(c.meta){
-        h+=meta>0?'<p class="sub">Meta '+money(meta)+' · '+pc.toFixed(pc>0&&pc<1?1:0)+'%</p><div class="bar" aria-hidden="true"><i style="width:'+pc.toFixed(1)+'%;--c:'+c.cor+'"></i></div>':'<p class="sub">Meta a definir</p>';
-      }
+      var gid='cx:'+c.id, aberta=(view.gav&&view.gav[gid])||String(view.cxForm||'').indexOf(c.id+'|')===0||(view.cxPend&&view.cxPend.id===c.id);
+      h+='<details class="gaveta cx-gav cx-'+c.tom+'" style="--cx:'+c.cor+'" data-gav="'+gid+'"'+(aberta?' open':'')+'><summary><span class="cx-ico" aria-hidden="true"></span><span class="gav-t"><b>'+esc(c.nome)+'</b><small>'+(c.meta?(meta>0?'Meta '+money(meta)+' · '+pc.toFixed(pc>0&&pc<1?1:0)+'%':'Meta a definir'):'Toque para depositar ou retirar')+'</small></span><span class="cx-saldo-mini num">'+money(saldo)+'</span><span class="gav-seta" aria-hidden="true">›</span></summary><div class="gav-corpo">';
+      h+='<p class="sub" style="margin-top:8px">'+esc(c.funcao)+'</p>';
+      if(c.meta&&meta>0) h+='<div class="bar" aria-hidden="true"><i style="width:'+pc.toFixed(1)+'%;--c:'+c.cor+'"></i></div>';
       if(c.id==='arcaInvestir'&&saldo>0&&parada>7) h+='<p class="alert">ARCA – a investir é passagem e deve zerar toda semana. Este valor está aqui há '+parada+' dias. Compre no próximo dia útil.</p>';
       h+='<h3>Últimos movimentos</h3>'+linhasMov(movsCaixa(c.id).slice(0,3));
       h+='<div class="actions"><button type="button" class="main" data-act="cx-form" data-cx="'+c.id+'" data-tipo="deposito">Depositar</button><button type="button" class="ghost" data-act="cx-form" data-cx="'+c.id+'" data-tipo="retirada">Retirar</button><button type="button" class="ghost" data-act="cx-hist" data-cx="'+c.id+'">Histórico</button></div>';
@@ -2208,7 +2209,7 @@
         h+=pend.dias==null?'<p>Não dá para estimar o atraso: ainda não há um ritmo semanal.</p>':'<p>No ritmo desta semana, isso atrasa a meta em '+pend.dias+' '+(pend.dias===1?'dia':'dias')+'.</p>';
         h+='<div class="actions"><button type="button" class="main" data-act="cx-confirma">Confirmar retirada</button><button type="button" class="ghost" data-act="cx-cancela">Cancelar</button></div></div>';
       }
-      h+='</article>';
+      h+='</div></details>';
     });
     h+='</div>';
     h+='<h2>Outras contas</h2><p class="sub">Fora das caixinhas. Entram no patrimônio, não na soma das caixinhas.</p><div class="card">';
@@ -2237,7 +2238,7 @@
     if(c) h+='<p class="perfil-mail">'+esc(c.email||'')+'</p><span class="pill">Plano '+(c.plano==='pro'?'Pro':'Grátis')+'</span>';
     else if(FUND()) h+='<span class="pill">Fundador</span>';
     h+='</section>';
-    h+='<h2>Sua conta</h2><div class="card conta-opcoes">';
+    h+='<h2 class="sec">Sua conta</h2><div class="card conta-opcoes">';
     h+='<label class="conta-op">'+(S.cfg.foto?'Trocar foto do perfil':'Adicionar foto do perfil')+'<input type="file" accept="image/*" data-perfil-foto="1" hidden><span aria-hidden="true">›</span></label>';
     if(S.cfg.foto) h+='<button type="button" class="conta-op" data-act="perfil-foto-tirar">Remover foto<span aria-hidden="true">›</span></button>';
     if(!FUND()) h+='<button type="button" class="conta-op" data-act="export">Baixar meus dados<span aria-hidden="true">›</span></button>';
@@ -2349,6 +2350,29 @@
     if(tipo==='desejo'){ modal(desejoModal(),'Quero comprar'); return; }
     modal(null);
   }
+  /* ---------- gavetas: cada seção vira um botão que abre (menos rolagem) ---------- */
+  var ICONE_GAV={'quero comprar':'🛍️','mural dos sonhos':'🖼️','caixinhas':'🪙','marcos':'🏅','você':'🙂','plano':'📋','trabalho':'🛠️','sabedoria da semana':'📖','aparência':'🎨','acordos':'🤝','saldos das caixinhas':'🪙','avisos no celular':'🔔','memória do lastro':'🧠','sua cascata':'🌊','as 3 fases':'🧭','sonhos':'🌟','rumo ao primeiro milhão':'🚀','e se…':'🔮','manutenção':'🔧','os 4 pilares':'🏛️','como dividir o aporte':'➗','saldos por letra':'🔤','dividendos':'💸','outras contas':'🏦','investido x retorno':'📈','histórico':'🗂️','notícias':'📰','registrar':'✍️','registrar compra':'🟢','registrar venda':'🔴','por negócio':'🏢','pergunte':'💬','o muro':'🧱','uso do lastro este mês':'📊','o que importa agora':'🎯','novo livro':'📚','mais um quadro':'🖼️'};
+  function gaveta(id, titulo, resumo, corpo, icone){
+    var ab=!!(view.gav&&view.gav[id]), k=String(titulo).toLowerCase().replace(/\s*·.*$/,'').trim();
+    var ic=icone||ICONE_GAV[k]||'📂';
+    return '<details class="gaveta" data-gav="'+esc(id)+'"'+(ab?' open':'')+'><summary><span class="gav-ic" aria-hidden="true">'+ic+'</span><span class="gav-t"><b>'+titulo+'</b>'+(resumo?'<small>'+resumo+'</small>':'')+'</span><span class="gav-seta" aria-hidden="true">›</span></summary><div class="gav-corpo">'+corpo+'</div></details>';
+  }
+  function equilibrado(x){ return ['div','section','details','table','ul','ol','label'].every(function(t){ return (x.match(new RegExp('<'+t+'[\\s>]','g'))||[]).length===(x.match(new RegExp('</'+t+'>','g'))||[]).length }) }
+  function emGavetas(html, pre){
+    var partes=html.split(/(?=<h2(?:>| style=))/); if(partes.length<2) return html;
+    var out=partes[0];
+    for(var i=1;i<partes.length;i++){
+      var m=partes[i].match(/^<h2[^>]*>([\s\S]*?)<\/h2>([\s\S]*)$/);
+      if(!m||!equilibrado(m[2])) return html;
+      var titulo=m[1], corpo=m[2], txt=titulo.replace(/<[^>]+>/g,'').trim();
+      var nota=corpo.match(/^\s*<p class="(?:note|sub)"[^>]*>([\s\S]*?)<\/p>/), resumo='';
+      if(nota&&nota[1].replace(/<[^>]+>/g,'').length<=90){ resumo=nota[1]; corpo=corpo.replace(nota[0],''); }
+      out+=gaveta(pre+':'+txt.toLowerCase(), titulo, resumo, corpo);
+    }
+    return out;
+  }
+  document.addEventListener('toggle',function(e){ var g=e.target; if(g&&g.getAttribute&&g.getAttribute('data-gav')){ if(!view.gav) view.gav={}; view.gav[g.getAttribute('data-gav')]=g.open; } },true);
+
   function render(){
     applyTheme();
     var main=FUND()?[['inicio','Início'],['sabado','Sábado'],['checkin','Check-in'],['arca','Arca'],['mercado','Mercado']]:[['inicio','Início'],['sabado','Sábado'],['checkin','Check-in'],['arca','Arca'],['futuro','Futuro']];
@@ -2360,7 +2384,8 @@
       +'<div class="nav-sheet">'+more.map(function(t){return navBtn(t[0],t[1])}).join('')+'</div>';
     document.getElementById('nav').innerHTML=nav;
     var f={inicio:tInicio,sabado:tSabado,checkin:tCheckin,arca:tArca,mercado:tMercado,caixinhas:tCaixinhas,assistente:tAssistente,negocios:tNegocios,futuro:tFuturo,ajustes:tAjustes}[S.tab]||tInicio;
-    document.getElementById('root').innerHTML=f();
+    var html=f(); if({futuro:1,caixinhas:1,arca:1,ajustes:1,checkin:1,negocios:1,mercado:1}[S.tab]&&!view.memTela) html=emGavetas(html,S.tab);
+    document.getElementById('root').innerHTML=html;
     motion.escolha=false;
     pedirInsights();
     pedirBriefing();
