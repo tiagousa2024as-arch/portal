@@ -4,7 +4,7 @@
   /* ---------- perfil: fundador (tudo) ou cliente (sem recursos pagos/compartilhados) ---------- */
   var PERFIL=(function(){var d=null; try{d=localStorage.getItem('pg-dono')}catch(e){} return {id:d, fundador:(d||'tiago')==='tiago'}})();
   function FUND(){return !!PERFIL.fundador}
-  function NOME(){return String((S.cfg&&S.cfg.nome)||'').trim()}
+  function NOME(){var n=String((S.cfg&&S.cfg.nome)||'').trim(); if(!n&&typeof view!=='undefined'&&view&&view.conta&&view.conta.nome) n=String(view.conta.nome).trim().split(/\s+/)[0]; return n}
   function META(){return String((S.cfg&&S.cfg.metaNome)||'').trim()||'Meta principal'}
   function BANCO(){var b=String((S.cfg&&S.cfg.banco)||'').trim(); return b?'o '+b:'o seu banco'}
   function DO_BANCO(){var b=String((S.cfg&&S.cfg.banco)||'').trim(); return b?'do '+b:'do seu banco'}
@@ -2236,7 +2236,7 @@
     h+='<div class="actions"><button type="button" class="ghost" data-act="conta-apagar">Apagar minha conta</button></div>';
     if(view.contaErro) h+='<p class="alert red">'+esc(view.contaErro)+'</p>';
     h+='</div>';
-    if(!view.contaPediu){ view.contaPediu=true; fetch('/api/conta').then(function(r){return r.ok?r.json():null}).then(function(j){ if(j&&j.conta){ view.conta=j.conta; if(S.tab==='ajustes') render(); } }).catch(function(){}); }
+    if(!view.contaPediu){ view.contaPediu=true; fetch('/api/conta').then(function(r){return r.ok?r.json():null}).then(function(j){ if(j&&j.conta){ view.conta=j.conta; render(); } }).catch(function(){}); }
     return h;
   }
   /* ---------- pop-up: primeira configuração (com IA) e festa dos marcos ---------- */
@@ -2868,6 +2868,7 @@
   fetch('/api/state').then(function(r){ if(r.status===401){location.href='/login';throw 0} if(!r.ok) throw new Error('state'); return r.json() })
     .then(function(j){
       if(j&&j.perfil){ PERFIL={id:j.perfil.id, fundador:!!j.perfil.fundador}; try{localStorage.setItem('pg-dono',PERFIL.id)}catch(e){} }
+      if(!FUND()&&!view.contaPediu){ view.contaPediu=true; fetch('/api/conta').then(function(r){return r.ok?r.json():null}).then(function(j2){ if(j2&&j2.conta){ view.conta=j2.conta; render(); } }).catch(function(){}); }
       var tinha=!!(j&&j.state&&j.state.cfg);
       if(tinha) S=mergeState(j.state); else adotarLocal();
       aplicarPerfil();
