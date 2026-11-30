@@ -38,6 +38,7 @@ export function LoginForm({ erro }: { erro: boolean }) {
   const [busy, setBusy] = useState(false);
   const [line, setLine] = useState(LINES[0]);
   const splashRef = useRef<HTMLButtonElement>(null);
+  const userRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -64,7 +65,7 @@ export function LoginForm({ erro }: { erro: boolean }) {
       return () => window.clearTimeout(timer);
     }
     if (phase === "done") {
-      passwordRef.current?.focus();
+      userRef.current?.focus();
       return;
     }
     splashRef.current?.focus();
@@ -130,6 +131,20 @@ export function LoginForm({ erro }: { erro: boolean }) {
         <h1>Primeira Geração</h1>
         <p className="sub">O sábado, a carteira e o próximo passo.</p>
         <label className="field" style={{ marginTop: 24 }}>
+          <span>Usuário</span>
+          <input
+            ref={userRef}
+            type="text"
+            name="usuario"
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            required
+            aria-invalid={erro || undefined}
+          />
+        </label>
+        <label className="field" style={{ marginTop: 12 }}>
           <span>Senha</span>
           <span className="pass">
             <input
@@ -145,7 +160,7 @@ export function LoginForm({ erro }: { erro: boolean }) {
             </button>
           </span>
         </label>
-        {erro ? <p className="alert red shake">Senha incorreta. Tente de novo.</p> : null}
+        {erro ? <p className="alert red shake">Usuário ou senha incorretos. Tente de novo.</p> : null}
         <div className="actions">
           <button className="main" type="submit" aria-busy={busy || undefined} disabled={busy}>
             {busy ? "Entrando" : "Entrar"}
