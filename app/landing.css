@@ -71,8 +71,8 @@
 /* seções */
 .lp-sec{max-width:var(--lp-max);margin:0 auto;padding:56px 20px}
 .lp-sec h2{font-size:clamp(1.6rem,4vw,2.3rem);letter-spacing:-.02em;margin:0 0 24px}
-.lp-sec-alt{max-width:none;background:var(--surface-sunken)}
-.lp-sec-alt>*{max-width:calc(var(--lp-max) - 40px);margin-left:auto;margin-right:auto}
+/* Seção de fundo cheio: o fundo vai de ponta a ponta, mas o conteúdo alinha com as outras seções */
+.lp-sec-alt{max-width:none;background:var(--surface-sunken);padding-left:max(20px,calc((100% - var(--lp-max)) / 2 + 20px));padding-right:max(20px,calc((100% - var(--lp-max)) / 2 + 20px))}
 .lp-steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 @media (min-width:760px){.lp-steps{grid-template-columns:repeat(3,1fr)}}
 .lp-steps li{padding:20px;border-radius:var(--radius-l);background:var(--surface-raised);border:1px solid var(--border)}
