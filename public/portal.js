@@ -58,7 +58,7 @@
   var SAB=[];
   var vozRec=null, vozTimer=null, vozParar=false;
   var ciDraft={};
-  var TABS=[['inicio','Início'],['sabado','Sábado'],['checkin','Check-in'],['arca','ARCA'],['mercado','Mercado'],['assistente','Assistente IA'],['negocios','Negócios'],['futuro','Futuro'],['ajustes','Ajustes']];
+  var TABS=[['inicio','Início'],['sabado','Sábado'],['checkin','Check-in'],['arca','Arca'],['mercado','Mercado'],['assistente','Assistente IA'],['negocios','Negócios'],['futuro','Futuro'],['ajustes','Ajustes']];
   var sampleApi=true, aiCtl=null, aiBusy=false;
   var motion={flow:false,stone:false,festa:false,escolha:false};
   var seenN={};
@@ -2162,7 +2162,7 @@
   }
   function render(){
     applyTheme();
-    var main=FUND()?[['inicio','Início'],['sabado','Sábado'],['checkin','Check-in'],['arca','ARCA'],['mercado','Mercado']]:[['inicio','Início'],['sabado','Sábado'],['checkin','Check-in'],['arca','ARCA'],['futuro','Futuro']];
+    var main=FUND()?[['inicio','Início'],['sabado','Sábado'],['checkin','Check-in'],['arca','Arca'],['mercado','Mercado']]:[['inicio','Início'],['sabado','Sábado'],['checkin','Check-in'],['arca','Arca'],['futuro','Futuro']];
     var more=FUND()?[['caixinhas','Caixinhas'],['assistente','Assistente'],['negocios','Negócios'],['futuro','Futuro'],['ajustes','Ajustes']]:[['caixinhas','Caixinhas'],['ajustes','Ajustes']];
     if(!FUND()&&(S.tab==='mercado'||S.tab==='assistente'||S.tab==='negocios')) S.tab='inicio';
     var nav='<input class="nav-mais-input" id="nav-mais" type="checkbox">'
