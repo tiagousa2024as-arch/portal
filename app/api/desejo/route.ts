@@ -32,6 +32,8 @@ Regras:
 - Considere a ordem da cascata: dívidas e reserva de emergência vêm antes de desejos.
 - Se a reserva está longe da meta ou há dívidas, prefira "esperar". Se a compra pesa pouco na sobra e a reserva está ok, pode ser "pode_comprar".
 - Pode sugerir a regra de esperar 30 dias, comprar à vista em vez de parcelar, ou guardar o valor numa caixinha.
+- Raciocine por primeiros princípios: qual é a necessidade real por trás do desejo, e qual é o jeito mais simples e barato de atendê-la.
+- Em "pergunta", faça UMA pergunta curta, sem números, que ajude a pessoa a pensar do zero sobre este desejo específico.
 - Nunca recomende investimentos, ações ou produtos financeiros específicos. Não julgue a pessoa.`;
 
 const FERRAMENTA = {
@@ -42,12 +44,13 @@ const FERRAMENTA = {
     properties: {
       veredito: { type: "string", enum: ["esperar", "comprar_com_cuidado", "pode_comprar"] },
       conselho: { type: "string", description: "Até 3 frases curtas." },
+      pergunta: { type: "string", description: "Uma pergunta curta de primeiros princípios, sem números." },
     },
     required: ["veredito", "conselho"],
   },
 } as const;
 
-const Saida = z.object({ veredito: z.enum(["esperar", "comprar_com_cuidado", "pode_comprar"]), conselho: z.string().min(1).max(600) });
+const Saida = z.object({ veredito: z.enum(["esperar", "comprar_com_cuidado", "pode_comprar"]), conselho: z.string().min(1).max(600), pergunta: z.string().max(200).optional() });
 
 export async function POST(req: Request) {
   const dono = donoDaRequisicao(req);
@@ -73,7 +76,8 @@ export async function POST(req: Request) {
       // número fora dos fatos: não mostra o texto da IA
       return NextResponse.json({ veredito: s.data.veredito, conselho: null, aviso: "conselho descartado por citar número fora dos fatos" });
     }
-    return NextResponse.json(s.data);
+    const pergunta = s.data.pergunta && soNumerosPermitidos(s.data.pergunta, new Set()) ? s.data.pergunta : undefined;
+    return NextResponse.json({ veredito: s.data.veredito, conselho: s.data.conselho, pergunta });
   } catch {
     return NextResponse.json({ error: "Conselho por IA indisponível agora." }, { status: 502 });
   }

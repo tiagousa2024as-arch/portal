@@ -576,3 +576,43 @@ button.main.grande{min-height:52px;font-size:1.05rem;padding:14px 22px}
 .tour-pontos{display:flex;gap:6px;justify-content:center;margin:16px 0 4px}
 .tour-pontos i{width:8px;height:8px;border-radius:50%;background:var(--border)}
 .tour-pontos i.on{background:var(--brand);width:22px;border-radius:99px}
+
+/* ---- Sábado em passos ---- */
+.passo-barra{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:14px}
+.passo-barra i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .35s ease}
+.passo-conta{margin:8px 0 4px;color:var(--muted);font-size:.92rem}
+.passos{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.passo-btn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--surface-raised);color:inherit;font:inherit;cursor:pointer;min-height:64px;transition:transform .12s ease,border-color .2s,background .2s}
+.passo-btn:active{transform:scale(.98)}
+.passo-btn:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.passo-n{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--c);color:var(--c)}
+.passo-txt{flex:1;display:grid;gap:2px}.passo-txt small{color:var(--muted)}
+.passo-v{font-weight:700;white-space:nowrap}
+.passo.ok .passo-btn{border-color:var(--green);background:color-mix(in srgb,var(--green) 10%,var(--surface-raised))}
+.passo.ok .passo-n{background:var(--green);border-color:var(--green);color:#fff;animation:pg-pop .3s ease}
+.passo.ok .passo-txt b{text-decoration:line-through;text-decoration-thickness:2px;opacity:.75}
+button[aria-disabled="true"]{opacity:.55}
+.passo-fim{margin:12px 0 0;font-weight:600}
+.detalhes summary{cursor:pointer;font-weight:600;min-height:32px}
+@keyframes pg-pop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+/* ---- Volante (Flywheel) ---- */
+.volante{display:flex;gap:16px;align-items:flex-start;margin-top:16px}
+.volante h2{margin:2px 0 4px;font-size:1.15rem}.volante .sub{margin:0 0 10px}
+.volante-roda{flex:none;width:76px;height:76px}
+.volante-roda svg{width:100%;height:100%;fill:none;stroke:var(--brand);stroke-width:3;stroke-linecap:round}
+.volante-roda .aro{stroke-width:5}.volante-roda .aro2{stroke:var(--line)}.volante-roda .eixo{fill:var(--brand)}
+.volante-roda.gira svg{animation:pg-gira var(--dur) linear infinite}
+@keyframes pg-gira{to{transform:rotate(360deg)}}
+.volante-semana{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.volante-semana li{padding:6px 12px;border-radius:99px;border:1px solid var(--line);font-size:.9rem}
+.volante-semana li.ok{border-color:var(--green);color:var(--green);font-weight:600}
+.volante-info summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+
+/* ---- Pense do zero ---- */
+.desejo-zero{margin:12px 0;padding:12px 14px;border-radius:14px;border:1px dashed var(--brand)}
+.desejo-zero summary{cursor:pointer;font-weight:600}
+.desejo-zero ol{margin:8px 0 0;padding-left:20px;display:grid;gap:4px}
+.desejo-pergunta{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-raised);font-weight:600}
+
+@media (prefers-reduced-motion:reduce){.volante-roda.gira svg,.passo.ok .passo-n{animation:none}.passo-barra i{transition:none}}

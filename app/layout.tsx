@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
-        <link rel="stylesheet" href="/portal.css?v=25" />
+        <link rel="stylesheet" href="/portal.css?v=26" />
         <Script src="/motion.js" strategy="beforeInteractive" />
       </head>
       <body>

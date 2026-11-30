@@ -241,9 +241,10 @@
       h+='<div class="stat"><span>Em trabalho</span><b class="num">'+fraseQtd(out.horas,'hora','horas')+'</b><span>'+fraseQtd(out.dias,'dia','dias')+'</span></div>';
       h+='<div class="stat"><span>Atrasa '+esc(out.meta)+'</span><b class="num">'+(out.atraso==null?'—':fraseQtd(out.atraso,'dia','dias'))+'</b><span>'+(out.atraso==null?'sem sobra este mês':'')+'</span></div>';
       h+='<div class="stat"><span>Investido 10 anos</span><b class="num">'+money(out.w)+'</b><span>estimativa</span></div></div>';
+      h+='<details class="desejo-zero" open><summary>🧠 Pense do zero (primeiros princípios)</summary><ol><li>Qual problema real isso resolve para você?</li><li>Existe um jeito mais simples ou mais barato de resolver o mesmo problema?</li><li>Se ninguém fosse ver, você ainda compraria?</li></ol></details>';
       h+='<div class="desejo-ia" aria-live="polite">';
       if(ia&&ia.carregando) h+='<p class="note">A IA está olhando a sua situação…</p>';
-      else if(ia&&ia.veredito){ var v=VEREDITO[ia.veredito]||['Conselho','var(--brand)']; h+='<p class="desejo-veredito" style="--c:'+v[1]+'">'+v[0]+'</p>'+(ia.conselho?'<p>'+esc(ia.conselho)+'</p>':'<p class="note">Veja os números acima para decidir.</p>'); }
+      else if(ia&&ia.veredito){ var v=VEREDITO[ia.veredito]||['Conselho','var(--brand)']; h+='<p class="desejo-veredito" style="--c:'+v[1]+'">'+v[0]+'</p>'+(ia.conselho?'<p>'+esc(ia.conselho)+'</p>':'<p class="note">Veja os números acima para decidir.</p>')+(ia.pergunta?'<p class="desejo-pergunta">🧠 '+esc(ia.pergunta)+'</p>':''); }
       else if(ia&&ia.erro) h+='<p class="note">'+esc(ia.erro)+' Os números acima continuam valendo.</p>';
       h+='</div>';
       if(!view.desejoPick){
@@ -700,6 +701,27 @@
   }
 
   /* ---------- simples como deve ser: um próximo passo por vez ---------- */
+  /* Volante (flywheel, Jim Collins): cada sábado completo = um giro; giros seguidos = impulso */
+  function sabadoCompleto(k){ return !!S.checkins[k] && (cycleOf(parse(k)).idx===0 || !!S.aportes[k]); }
+  function volante(){
+    var ref=satOnOrBefore(today()), k=ymd(ref), chaves=Object.keys(S.checkins||{}).concat(Object.keys(S.aportes||{}));
+    var total=0, vistos={};
+    chaves.forEach(function(c){ if(!vistos[c]){ vistos[c]=1; if(sabadoCompleto(c)) total++; } });
+    var seq=0, d=sabadoCompleto(k)?ref:addDays(ref,-7);
+    while(sabadoCompleto(ymd(d))&&seq<520){ seq++; d=addDays(d,-7); }
+    var idx=cycleOf(ref).idx;
+    return {total:total, seq:seq, dividiu:idx===0||!!S.aportes[k], aluguel:idx===0, checkin:!!S.checkins[k]};
+  }
+  function volanteHtml(){
+    var v=volante(), dur=v.seq>0?Math.max(2,20-v.seq*2):0;
+    var raios=''; for(var i=0;i<8;i++) raios+='<line x1="50" y1="50" x2="'+(50+38*Math.cos(i*Math.PI/4)).toFixed(1)+'" y2="'+(50+38*Math.sin(i*Math.PI/4)).toFixed(1)+'"/>';
+    var h='<section class="card volante" aria-labelledby="vol-t"><div class="volante-roda'+(dur?' gira':'')+'" style="--dur:'+dur+'s" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="aro"/><circle cx="50" cy="50" r="38" class="aro2"/>'+raios+'<circle cx="50" cy="50" r="9" class="eixo"/></svg></div>';
+    h+='<div><h2 id="vol-t">Seu Volante · '+v.seq+' giro'+(v.seq===1?'':'s')+' seguido'+(v.seq===1?'':'s')+'</h2>';
+    h+='<p class="sub">'+(v.seq===0?'Um sábado completo (dividir o dinheiro e fazer o check-in) dá o primeiro giro.':v.seq<4?'Está ganhando impulso. Cada giro fica mais leve que o anterior.':'Volante embalado. O patrimônio cresce quase sozinho com a constância.')+'</p>';
+    h+='<ul class="volante-semana"><li class="'+(v.dividiu?'ok':'')+'">'+(v.dividiu?'✓':'○')+' '+(v.aluguel?'Semana do aluguel':'Dividir o dinheiro')+'</li><li class="'+(v.checkin?'ok':'')+'">'+(v.checkin?'✓':'○')+' Check-in</li></ul>';
+    h+='<details class="volante-info"><summary>O que é o volante?</summary><p class="note">É a ideia do "Flywheel" de Jim Collins: não existe um grande empurrão que muda tudo. É a mesma ação, repetida sem falhar, que faz a roda girar cada vez mais rápido. Aqui, a ação é o sábado: dividir, fazer o check-in, guardar. Total de giros: '+v.total+'.</p></details></div></section>';
+    return h;
+  }
   function proximoPasso(){
     if(!FUND()&&!(num(S.cfg.entrada)>0)) return null;
     var ref=satOnOrBefore(today()), k=ymd(ref), cyc=cycleOf(ref), dias=(6-today().getDay()+7)%7;
@@ -733,6 +755,7 @@
     var tipo=cyc.idx===0?'Aluguel':'Cascata '+cyc.idx;
     var h='<div class="home">'+sangueHtml()+'<h1>Olá'+(NOME()?', '+esc(NOME()):'')+'</h1><p class="sub">'+f[0]+' · '+esc(f[1])+'</p>';
     h+=proximoHtml();
+    if(FUND()||num(S.cfg.entrada)>0) h+=volanteHtml();
     if(FUND()){ h+=htmlBriefing(); h+=htmlComando(); }
     if(!FUND()&&!(num(S.cfg.entrada)>0)) h+='<section class="card lembrete" style="margin-top:16px"><h2>Monte a sua cascata</h2><p class="sub">Conte a sua vida financeira em poucas frases. A IA preenche, você confere e a cascata fica pronta.</p><div class="actions"><button type="button" class="main" data-act="ob-abrir">Montar minha cascata</button></div></section>';
     if(FUND()) h+=htmlInsights();
@@ -840,14 +863,31 @@
     var L=[['consorcio','Co','var(--muted)',FUND()?'Consórcio':'Contas fixas',FUND()?'Separar para o boleto (vence ~dia 18)':'Separar para as contas fixas do mês'],['acordos','Ac','var(--muted)','Acordos',acordosTexto(mes)],
       ['lance','La','var(--amber)','Caixinha '+META(),w.t.lance>0?'Meta do mês: '+money(t.lance):'Lance completo'],['reserva','Re','var(--blue)','Caixinha Reserva',t.cheia?'Reserva cheia':'Meta do mês: '+money(t.reserva)],
       ['arca','AR','var(--green)','Caixinha ARCA – a investir','Comprar na segunda ou terça']];
-    h+='<div class="list'+(motion.flow?' is-flow':'')+'" style="margin-top:8px">';
-    L.forEach(function(l){ var v=a[l[0]]; h+='<div class="li'+(v>0?'':' is-zero')+'"><div class="tag" style="--c:'+l[2]+'">'+l[1]+'</div><div><b>'+l[3]+'</b><small>'+esc(l[4])+'</small></div><div class="v num">'+money(v)+'</div></div>'});
-    h+='</div>';
-    h+='<div class="actions">'+(w.done?'<button class="ghost" data-act="undo" data-k="'+key+'">Desfazer</button>':'<button class="main" data-act="exec" data-k="'+key+'">Executei a cascata</button>')+'<button class="ghost" data-go="checkin">Check-in</button></div>';
-    h+='<p class="note">Executar soma esses valores nas caixinhas do portal. Ciclo deste mês: entrada de '+money(S.cfg.entrada)+' dividida nos sábados de cascata.'+(FUND()?' FII do mês: '+fii+'.':'')+'</p></div>';
-    h+='<h2>Metas do ciclo</h2><div class="card num"><div class="list">';
-    [['Consórcio',t.consorcio],['Acordos',t.acordos],['Lance',t.lance],['Reserva',t.reserva],['ARCA',t.arca]].forEach(function(x){h+='<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line)"><span>'+x[0]+'</span><span>'+money(x[1])+'</span></div>'});
-    h+='</div></div>';
+    var VERBO={consorcio:FUND()?'Pague o consórcio':'Pague as contas fixas',acordos:'Pague os acordos',lance:'Guarde na caixinha '+META(),reserva:'Guarde na Reserva',arca:'Separe para investir (Arca)'};
+    var passos=L.filter(function(l){return a[l[0]]>0.004});
+    var feitos=(S.passos&&S.passos[key])||{};
+    if(w.done){
+      h+='<div class="list" style="margin-top:8px">';
+      passos.forEach(function(l){ h+='<div class="li"><div class="tag" style="--c:'+l[2]+'">✓</div><div><b>'+esc(VERBO[l[0]])+'</b><small>'+esc(l[4])+'</small></div><div class="v num">'+money(a[l[0]])+'</div></div>'; });
+      h+='</div><p class="passo-fim">🎉 Sábado concluído. Mais um giro no seu volante.</p>';
+      h+='<div class="actions"><button class="main" data-go="checkin">Fazer o check-in</button><button class="ghost" data-act="undo" data-k="'+key+'">Desfazer</button></div>';
+    }else if(!passos.length){
+      h+='<p class="note" style="margin-top:12px">Digite quanto chegou para ver os passos.</p>';
+    }else{
+      var n=passos.filter(function(l){return feitos[l[0]]}).length, todos=n===passos.length;
+      h+='<div class="passo-barra" role="progressbar" aria-valuemin="0" aria-valuemax="'+passos.length+'" aria-valuenow="'+n+'" aria-label="Passos feitos"><i style="width:'+Math.round(n/passos.length*100)+'%"></i></div>';
+      h+='<p class="passo-conta">'+(todos?'Tudo feito! Agora é só concluir o sábado.':n+' de '+passos.length+' feito'+(passos.length===1?'':'s')+'. Toque em cada passo quando fizer a transferência.')+'</p>';
+      h+='<ol class="passos">';
+      passos.forEach(function(l,i){ var ok=!!feitos[l[0]];
+        h+='<li class="passo'+(ok?' ok':'')+'"><button type="button" class="passo-btn" data-act="passo" data-k="'+key+'" data-p="'+l[0]+'" aria-pressed="'+ok+'"><span class="passo-n" style="--c:'+l[2]+'">'+(ok?'✓':(i+1))+'</span><span class="passo-txt"><b>'+esc(VERBO[l[0]])+'</b><small>'+esc(l[4])+'</small></span><span class="passo-v num">'+money(a[l[0]])+'</span></button></li>'; });
+      h+='</ol>';
+      h+='<div class="actions"><button class="main grande" data-act="exec" data-k="'+key+'"'+(todos?'':' aria-disabled="true"')+'>'+(todos?'Concluir o sábado 🎉':'Concluir o sábado')+'</button></div>';
+      if(!todos) h+='<p class="note">Faça os passos acima. Se já fez tudo, pode concluir direto.</p>';
+    }
+    h+='<p class="note">Ciclo deste mês: entrada de '+money(S.cfg.entrada)+' dividida nos sábados de cascata.'+(FUND()?' FII do mês: '+fii+'.':'')+'</p></div>';
+    h+='<details class="card detalhes" style="margin-top:12px"><summary>Ver as metas do mês</summary><div class="list num" style="margin-top:8px">';
+    [[FUND()?'Consórcio':'Contas fixas',t.consorcio],['Acordos',t.acordos],[META(),t.lance],['Reserva',t.reserva],['Investir (Arca)',t.arca]].forEach(function(x){h+='<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line)"><span>'+esc(x[0])+'</span><span>'+money(x[1])+'</span></div>'});
+    h+='</div></details>';
     return h;
   }
 
@@ -900,6 +940,7 @@
     if(Array.isArray(saved.caixinhasMov)) base.caixinhasMov=saved.caixinhasMov;
     if(Array.isArray(saved.outrasContas)) base.outrasContas=saved.outrasContas;
     if(Array.isArray(saved.marcosVistos)) base.marcosVistos=saved.marcosVistos;
+    if(saved.passos&&typeof saved.passos==='object') base.passos=saved.passos;
     if(saved.tourVisto) base.tourVisto=true;
     if(saved.conferencia&&typeof saved.conferencia==='object'&&saved.conferencia.data) base.conferencia=saved.conferencia;
     if(base.cfg.esconderSabedoria==null) base.cfg.esconderSabedoria=false;
@@ -2413,7 +2454,9 @@
     if(d.ci){flushCi();view.ciDate=addDays(view.ciDate,+d.ci);ciDraft={};render();return}
     if(d.mexeu){flushCi();ciDraft.mexeu=d.mexeu;render();return}
     if(d.mt){view.movTipo=d.mt;render();return}
-    if(d.act==='exec'){var dt=parse(d.k), w=semana(dt); S.aportes[d.k]={recebido:w.rec,consorcio:w.alloc.consorcio,acordos:w.alloc.acordos,lance:w.alloc.lance,reserva:w.alloc.reserva,arca:w.alloc.arca};
+    if(d.act==='passo'||d.act==='exec'){ try{ if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(d.act==='exec'?[30,40,60]:15) }catch(_e){} }
+    if(d.act==='passo'){ if(!S.passos) S.passos={}; var pk=S.passos[d.k]||(S.passos[d.k]={}); pk[d.p]=!pk[d.p]; commit(); return}
+    if(d.act==='exec'){view.festas=(view.festas||[]).concat([{titulo:'Giro completo no seu Volante', texto:'Cada sábado completo gira o volante. Quanto mais giros seguidos, mais impulso o seu patrimônio ganha.'}]);var dt=parse(d.k), w=semana(dt); S.aportes[d.k]={recebido:w.rec,consorcio:w.alloc.consorcio,acordos:w.alloc.acordos,lance:w.alloc.lance,reserva:w.alloc.reserva,arca:w.alloc.arca};
       S.saldos.lance+=w.alloc.lance;S.saldos.reserva+=w.alloc.reserva;S.saldos.arcaInvestir+=w.alloc.arca;round();
       anotarCaixa('lance','deposito',w.alloc.lance,d.k,'Cascata do sábado','cascata');
       anotarCaixa('reserva','deposito',w.alloc.reserva,d.k,'Cascata do sábado','cascata');
@@ -2622,7 +2665,7 @@
       var pedido=view.desejoOut;
       fetch('/api/desejo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(desejoFatos(pedido))})
         .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
-        .then(function(x){ if(view.desejoOut!==pedido) return; view.desejoIA=x.ok?{veredito:x.j.veredito,conselho:x.j.conselho}:{erro:(x.j&&x.j.error)||'Sem conselho agora.'}; if(view.desejoOpen) atualizarModal(true); })
+        .then(function(x){ if(view.desejoOut!==pedido) return; view.desejoIA=x.ok?{veredito:x.j.veredito,conselho:x.j.conselho,pergunta:x.j.pergunta||''}:{erro:(x.j&&x.j.error)||'Sem conselho agora.'}; if(view.desejoOpen) atualizarModal(true); })
         .catch(function(){ if(view.desejoOut!==pedido) return; view.desejoIA={erro:'Sem conexão para o conselho.'}; if(view.desejoOpen) atualizarModal(true); });
       return}
     if(d.act==='desejo-pick'){if(!view.desejoOut)return;view.desejoPick=true;atualizarModal(true);return}
