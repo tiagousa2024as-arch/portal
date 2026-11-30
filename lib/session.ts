@@ -34,25 +34,35 @@ function safeEqual(a: string, b: string) {
   return r === 0;
 }
 
-export async function createToken() {
+export const FUNDADOR = "tiago";
+
+// O token leva o dono da sessão: "tiago" (fundador) ou "u:<id>" (cliente). Sem pontos no dono.
+export async function createToken(sub: string = FUNDADOR) {
+  if (!/^[A-Za-z0-9:_-]{1,64}$/.test(sub)) throw new Error("dono de sessão inválido");
   const exp = Date.now() + MAX_AGE_DAYS * 864e5;
-  const payload = `tiago.${exp}`;
+  const payload = `${sub}.${exp}`;
   return `${payload}.${await hmac(payload)}`;
 }
 
-export async function verifyToken(token?: string | null) {
-  if (!token) return false;
+/** Devolve o dono da sessão, ou null se o token for inválido ou vencido. */
+export async function lerSessao(token?: string | null): Promise<string | null> {
+  if (!token) return null;
   const i = token.lastIndexOf(".");
-  if (i < 0) return false;
+  if (i < 0) return null;
   const payload = token.slice(0, i);
   const sig = token.slice(i + 1);
-  const exp = Number(payload.split(".")[1]);
-  if (!exp || exp < Date.now()) return false;
+  const [sub, expTxt] = payload.split(".");
+  const exp = Number(expTxt);
+  if (!sub || !exp || exp < Date.now()) return null;
   try {
-    return safeEqual(sig, await hmac(payload));
+    return safeEqual(sig, await hmac(payload)) ? sub : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export async function verifyToken(token?: string | null) {
+  return (await lerSessao(token)) !== null;
 }
 
 export const cookieOptions = {

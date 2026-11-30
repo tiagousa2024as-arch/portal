@@ -31,7 +31,8 @@ function Mark() {
   );
 }
 
-export function LoginForm({ erro }: { erro: boolean }) {
+export function LoginForm({ erro: codigo }: { erro: string | null }) {
+  const erro = Boolean(codigo);
   const [phase, setPhase] = useState<Phase>(erro ? "done" : "intro");
   const [skipped, setSkipped] = useState(false);
   const [show, setShow] = useState(false);
@@ -131,12 +132,13 @@ export function LoginForm({ erro }: { erro: boolean }) {
         <h1>Primeira Geração</h1>
         <p className="sub">O sábado, a carteira e o próximo passo.</p>
         <label className="field" style={{ marginTop: 24 }}>
-          <span>Usuário</span>
+          <span>Usuário ou e-mail</span>
           <input
             ref={userRef}
             type="text"
             name="usuario"
             autoComplete="username"
+            inputMode="email"
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
@@ -160,12 +162,13 @@ export function LoginForm({ erro }: { erro: boolean }) {
             </button>
           </span>
         </label>
-        {erro ? <p className="alert red shake">Usuário ou senha incorretos. Tente de novo.</p> : null}
+        {erro ? <p className="alert red shake">{codigo === "limite" ? "Muitas tentativas. Espere alguns minutos e tente de novo." : "Usuário ou senha incorretos. Tente de novo."}</p> : null}
         <div className="actions">
           <button className="main" type="submit" aria-busy={busy || undefined} disabled={busy}>
             {busy ? "Entrando" : "Entrar"}
           </button>
         </div>
+        <p className="note">Ainda não tem conta? <a href="/cadastro">Criar conta grátis</a></p>
       </form>
     </main>
   );

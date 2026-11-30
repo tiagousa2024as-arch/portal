@@ -57,3 +57,14 @@ Pendências: botão "Ver demonstração" (modo demo do app) fica para quando exi
 - 05 (contas e multiusuário): precisa de um projeto Supabase de teste com Auth ligado, para provar as regras de segurança (RLS) antes de mexer nos seus dados reais.
 - 07 (Lastro por usuário): chave da Anthropic num ambiente de teste.
 - 08 (cobrança): chaves de teste da Stripe e a decisão do preço.
+
+## 2026-11-29 · Fases 05–10 · em produção (escopo ajustado ao que dava para fazer sem o painel do Supabase e sem Stripe)
+- **05 Contas:** e-mail + senha (scrypt) na tabela `app_users`, criada por migração automática no build. Sessão leva o dono (`tiago` ou `u:<id>`); o middleware define o cabeçalho de dono e ignora o que vem de fora. Estado por dono em `portal_state`. Primeira configuração para clientes, nome/meta/banco configuráveis, exportar e apagar conta. Login do fundador igual ao de antes.
+  - Decisão: auth própria em vez de Supabase Auth, porque o Auth exige configurar URLs no painel do Supabase (sem acesso). Migrar para Supabase Auth depois é possível.
+- **06 Produto:** telas adaptadas por perfil (rótulos do cliente, sem tickers, sem dados do fundador).
+- **07 Lastro:** fica só para o fundador (custo da IA). Por usuário com cota: pendente, junto com o Pro.
+- **08 Planos:** coluna `plano` nas contas; Stripe **não implementado** (sem chaves). Recursos Pro = hoje só fundador.
+- **09 Segurança/qualidade:** CSP/HSTS/X-Frame/Permissions, limite de tentativas no login e no cadastro, 103 testes, e2e com Postgres local (22 verificações), axe sem violações graves.
+- **10 Release:** `docs/DEPLOY.md`, `docs/RUNBOOK.md`, `CHANGELOG.md`.
+
+Pendente: recuperação de senha por e-mail (precisa de serviço de e-mail), Stripe, Lastro por cliente, avisos por cliente, CSP com nonce.

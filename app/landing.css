@@ -114,3 +114,12 @@
 .lp-legal h1{font-size:clamp(1.8rem,5vw,2.4rem);margin:16px 0 8px}
 .lp-legal h2{font-size:1.2rem;margin:28px 0 8px}
 .lp-legal .lp-rascunho{padding:12px 14px;border-radius:var(--radius-m);background:var(--warning-soft);color:var(--warning);font-size:var(--text-small)}
+.lp-auth{max-width:480px}
+.lp-auth-form{display:grid;gap:4px;margin-top:20px}
+.lp-auth-form .lp-field{margin-top:12px}
+.lp-auth-form .lp-field>span{font-size:var(--text-small)}
+.lp-auth-form input:not([type=checkbox]){min-height:48px}
+.lp-auth-form .lp-btn{margin-top:16px;width:100%}
+.lp-check{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:var(--text-small);line-height:1.5}
+.lp-check input{width:22px;height:22px;min-height:22px;margin:1px 0 0;accent-color:var(--brand);flex:none}
+.lp-plan .lp-btn{margin-top:20px}

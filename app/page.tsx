@@ -35,7 +35,7 @@ const FAQ = [
   ["Vocês dizem em qual ação investir?", "Não. A Primeira Geração organiza e ensina. A divisão entre as classes de investimento é você quem define; não fazemos recomendação de compra de nenhum ativo."],
   ["Funciona no iPhone?", "Sim. Abra no Safari e toque em Compartilhar → Adicionar à Tela de Início. Ele abre como um app."],
   ["E se numa semana eu não receber nada?", "A cascata continua de onde parou. Semana fraca não quebra o plano nem a sua sequência de check-ins."],
-  ["Quanto vai custar?", "Vai ter um plano grátis para sempre. O plano Pro terá preço de lançamento para quem entrar pela lista de espera."],
+  ["Quanto custa?", "O plano Grátis é grátis para sempre: crie a conta e comece hoje. O plano Pro, com o mentor de IA e duas moedas, terá preço de lançamento para quem estiver na lista de espera."],
 ] as const;
 
 export default function Landing() {
@@ -70,7 +70,7 @@ export default function Landing() {
               Uma pedra de cada vez.
             </p>
             <div className="lp-hero-cta">
-              <a href="#lista" className="lp-btn">Entrar na lista de espera</a>
+              <Link href="/cadastro" className="lp-btn">Criar conta grátis</Link>
               <a href="#simulador" className="lp-btn lp-btn-ghost">Testar a cascata</a>
             </div>
           </div>
@@ -125,6 +125,7 @@ export default function Landing() {
                 <li>Check-in semanal e sequência</li>
                 <li>Uma moeda</li>
               </ul>
+              <Link href="/cadastro" className="lp-btn">Começar grátis</Link>
             </article>
             <article className="lp-plan lp-plan-pro">
               <h3>Pro</h3>
@@ -153,8 +154,8 @@ export default function Landing() {
         </section>
 
         <section id="lista" className="lp-sec lp-final">
-          <h2>Seja da primeira turma</h2>
-          <p>Estamos abrindo aos poucos. Deixe seu e-mail e receba o convite.</p>
+          <h2>Quer o plano Pro primeiro?</h2>
+          <p>Deixe seu e-mail e receba o convite do Pro com preço de lançamento.</p>
           <ListaEspera />
         </section>
       </main>
