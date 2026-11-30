@@ -11,7 +11,7 @@ export default function Home() {
       <main className="wrap" id="root" />
       <div className="status" id="status" role="status" aria-live="polite" />
       <DomainBridge />
-      <Script src="/portal.js?v=42" strategy="afterInteractive" />
+      <Script src="/portal.js?v=43" strategy="afterInteractive" />
     </>
   );
 }

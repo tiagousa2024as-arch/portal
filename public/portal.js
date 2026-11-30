@@ -753,7 +753,7 @@
     if(view.mural) return muralCheio();
     var st=streaks(), f=fase(), prox=satOnOrAfter(today()), cyc=cycleOf(prox), M=marcos(), ok=M.filter(function(m){return m[1]}).length;
     var tipo=cyc.idx===0?'Aluguel':'Cascata '+cyc.idx;
-    var h='<div class="home">'+sangueHtml()+'<h1>Olá'+(NOME()?', '+esc(NOME()):'')+'</h1><p class="sub">'+f[0]+' · '+esc(f[1])+'</p>';
+    var h='<div class="home">'+sangueHtml()+'<div class="ola"><h1>Olá'+(NOME()?', '+esc(NOME()):'')+'</h1><button type="button" class="ola-avatar" data-tab="ajustes" aria-label="Sua conta">'+avatarHtml()+'</button></div><p class="sub">'+f[0]+' · '+esc(f[1])+'</p>';
     h+=proximoHtml();
     if(FUND()||num(S.cfg.entrada)>0) h+=volanteHtml();
     if(FUND()){ h+=htmlBriefing(); h+=htmlComando(); }
@@ -1447,7 +1447,7 @@
   }
   function tAjustes(){
     if(view.memTela) return tMemoria();
-    var C=S.cfg, h='<h1>Ajustes</h1><p class="sub">Os números que movem o portal inteiro.</p>';
+    var C=S.cfg, h='<h1>Ajustes</h1>'+contaHtml()+'<h2 style="margin-top:28px">Os números da sua cascata</h2><p class="sub">Os números que movem o portal inteiro.</p>';
     var dinheiroCfg={entrada:1,consorcio:1,lanceMensal:1,lanceMeta:1,reservaMeta:1,metaMilhao:1,aptoMeta:1,carroMeta:1,cambio:1};
     var qtdCfg={idade:1};
     var F=[['entrada','Entrada por mês (R$)'],['consorcio',FUND()?'Parcela do consórcio':'Contas fixas por mês'],['lanceMensal','Por mês para: '+META()],['lanceMeta','Meta: '+META()],['reservaMeta','Meta da reserva (6 meses de custo)'],['pctReserva','% da sobra para a Reserva (0 a 1)'],['taxa','Rendimento real ao ano (0,05 = 5%)'],['idade','Sua idade'],['metaMilhao','Meta de patrimônio'],['aptoMeta','Meta do apartamento'],['carroMeta','Meta do carro'],['cambio','Dólar líquido (R$)']];
@@ -1488,8 +1488,6 @@
     h+='<h2>Memória do Lastro</h2><p class="note">O que ele pode lembrar. Você vê, edita e apaga.</p><div class="actions"><button type="button" class="ghost" data-act="mem-abrir">Abrir a memória</button></div>';
     }
     if(!FUND()) h+='<h2>Sua cascata</h2><div class="card"><p style="margin:0">Quer montar de novo contando a sua situação para a IA? Você confere tudo antes de salvar.</p><div class="actions"><button type="button" class="ghost" data-act="ob-abrir">Refazer com a IA</button></div></div>';
-    h+=contaHtml();
-    if(FUND()) h+='<h2>Sua conta</h2><div class="card"><div class="actions"><a class="ghost" href="/api/logout" style="display:inline-flex;align-items:center;text-decoration:none">Sair</a></div></div>';
     return h;
   }
 
@@ -2226,17 +2224,33 @@
   function aplicarPerfil(){
     CAIXAS.forEach(function(c){ if(c.id==='lance'){ c.nome=META(); if(!FUND()) c.funcao='Sua meta principal. Guarde um valor por mês até chegar lá.'; } });
   }
+  function avatarHtml(cls){
+    var nome=NOME()||(view.conta&&view.conta.nome)||'', ini=(nome.trim().charAt(0)||'?').toUpperCase();
+    var src=view.avatarPrevia||(S.cfg.foto?'/api/imagem?path='+encodeURIComponent(S.cfg.foto):'');
+    return '<span class="avatar '+(cls||'')+'">'+(src?'<img src="'+esc(src)+'" alt="">':'<b aria-hidden="true">'+esc(ini)+'</b>')+'</span>';
+  }
   function contaHtml(){
-    if(FUND()) return '';
-    var h='<h2>Sua conta</h2><div class="card">';
-    h+='<p style="margin:0">'+(view.conta?esc(view.conta.nome||'')+' · '+esc(view.conta.email||'')+' · plano '+(view.conta.plano==='pro'?'Pro':'Grátis'):'Conta da Primeira Geração')+'</p>';
-    h+='<div class="actions"><a class="ghost" href="/api/logout" data-sair="1" style="display:inline-flex;align-items:center;text-decoration:none">Sair</a><button type="button" class="ghost" data-act="export">Baixar meus dados</button></div>';
-    h+='<h3 style="margin-top:16px">Apagar conta</h3><p class="note">Apaga a conta e todos os seus dados, sem volta. Para confirmar, digite APAGAR.</p>';
-    h+='<div class="grid2"><label class="field"><span>Confirmação</span><input id="apagarConf" autocomplete="off" autocapitalize="characters"></label></div>';
-    h+='<div class="actions"><button type="button" class="ghost" data-act="conta-apagar">Apagar minha conta</button></div>';
-    if(view.contaErro) h+='<p class="alert red">'+esc(view.contaErro)+'</p>';
+    var c=view.conta, nomeCompleto=(c&&c.nome)||NOME()||'Você';
+    var h='<section class="card perfil-topo" aria-label="Sua conta">';
+    h+='<label class="perfil-foto" title="'+(S.cfg.foto?'Trocar foto':'Adicionar foto')+'">'+avatarHtml('grande')+'<span class="perfil-cam" aria-hidden="true">📷</span><input type="file" accept="image/*" data-perfil-foto="1" hidden><span class="sr-only">'+(S.cfg.foto?'Trocar foto do perfil':'Adicionar foto do perfil')+'</span></label>';
+    h+='<h2 class="perfil-nome">'+esc(nomeCompleto)+'</h2>';
+    if(c) h+='<p class="perfil-mail">'+esc(c.email||'')+'</p><span class="pill">Plano '+(c.plano==='pro'?'Pro':'Grátis')+'</span>';
+    else if(FUND()) h+='<span class="pill">Fundador</span>';
+    h+='</section>';
+    h+='<h2>Sua conta</h2><div class="card conta-opcoes">';
+    h+='<label class="conta-op">'+(S.cfg.foto?'Trocar foto do perfil':'Adicionar foto do perfil')+'<input type="file" accept="image/*" data-perfil-foto="1" hidden><span aria-hidden="true">›</span></label>';
+    if(S.cfg.foto) h+='<button type="button" class="conta-op" data-act="perfil-foto-tirar">Remover foto<span aria-hidden="true">›</span></button>';
+    if(!FUND()) h+='<button type="button" class="conta-op" data-act="export">Baixar meus dados<span aria-hidden="true">›</span></button>';
+    h+='<a class="conta-op" href="/api/logout" data-sair="1">Sair<span aria-hidden="true">›</span></a>';
+    if(!FUND()){
+      h+='<details class="conta-apagar"><summary>Apagar conta</summary><p class="note">Apaga a conta e todos os seus dados, sem volta. Para confirmar, digite APAGAR.</p>';
+      h+='<div class="grid2"><label class="field"><span>Confirmação</span><input id="apagarConf" autocomplete="off" autocapitalize="characters"></label></div>';
+      h+='<div class="actions"><button type="button" class="ghost" data-act="conta-apagar">Apagar minha conta</button></div>';
+      if(view.contaErro) h+='<p class="alert red">'+esc(view.contaErro)+'</p>';
+      h+='</details>';
+    }
     h+='</div>';
-    if(!view.contaPediu){ view.contaPediu=true; fetch('/api/conta').then(function(r){return r.ok?r.json():null}).then(function(j){ if(j&&j.conta){ view.conta=j.conta; render(); } }).catch(function(){}); }
+    if(!FUND()&&!view.contaPediu){ view.contaPediu=true; fetch('/api/conta').then(function(r){return r.ok?r.json():null}).then(function(j){ if(j&&j.conta){ view.conta=j.conta; render(); } }).catch(function(){}); }
     return h;
   }
   /* ---------- pop-up: primeira configuração (com IA) e festa dos marcos ---------- */
@@ -2423,6 +2437,16 @@
     if(d.ac!=null&&d.f){var a=S.acordos[+d.ac]; if(d.f==='dia'){var dd=Math.round(num(t.value)); if(dd>=1&&dd<=31) a.dia=dd; else delete a.dia;} else a[d.f]=(d.f==='nome'||d.f==='inicio')?t.value:num(t.value); commit(); return}
     if(d.rec){view.rec=num(t.value);view.recKey=d.rec;render();return}
     if(t.id==='impFile'&&t.files&&t.files[0]){var fr=new FileReader();fr.onload=function(){try{var o=JSON.parse(fr.result); if(o&&o.cfg&&o.saldos){S=mergeState(o);commit();flash('Backup restaurado')} else flash('Arquivo inválido')}catch(e){flash('Arquivo inválido')}};fr.readAsText(t.files[0]);return}
+    if(d.perfilFoto&&t.files&&t.files[0]){var pf=t.files[0]; view.avatarPrevia=URL.createObjectURL(pf); render();
+      reduzirFoto(pf,function(blob){
+        if(!blob){view.avatarPrevia=null; render(); flash('Não consegui preparar a foto.');return}
+        var fd=new FormData(), nome='perfil-'+Date.now(); fd.append('id',nome); fd.append('file',blob,nome+'.jpg');
+        fetch('/api/upload',{method:'POST',body:fd}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).then(function(x){
+          if(!x.ok||!x.j||!x.j.path){view.avatarPrevia=null; render(); flash((x.j&&x.j.error)||'A foto não foi salva.');return}
+          S.cfg.foto=x.j.path; view.avatarPrevia=null; commit(); flash('Foto do perfil salva');
+        }).catch(function(){view.avatarPrevia=null; render(); flash('Sem conexão para enviar a foto.')});
+      });
+      return}
     if(d.sonhoFoto&&t.files&&t.files[0]){var sid=d.sonhoFoto, file=t.files[0];
       var local=URL.createObjectURL(file);
       mostrarFotoQuadro(sid, local);
@@ -2454,6 +2478,7 @@
     if(d.ci){flushCi();view.ciDate=addDays(view.ciDate,+d.ci);ciDraft={};render();return}
     if(d.mexeu){flushCi();ciDraft.mexeu=d.mexeu;render();return}
     if(d.mt){view.movTipo=d.mt;render();return}
+    if(d.act==='perfil-foto-tirar'){ delete S.cfg.foto; commit(); flash('Foto removida'); return}
     if(d.act==='passo'||d.act==='exec'){ try{ if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(d.act==='exec'?[30,40,60]:15) }catch(_e){} }
     if(d.act==='passo'){ if(!S.passos) S.passos={}; var pk=S.passos[d.k]||(S.passos[d.k]={}); pk[d.p]=!pk[d.p]; commit(); return}
     if(d.act==='exec'){view.festas=(view.festas||[]).concat([{titulo:'Giro completo no seu Volante', texto:'Cada sábado completo gira o volante. Quanto mais giros seguidos, mais impulso o seu patrimônio ganha.'}]);var dt=parse(d.k), w=semana(dt); S.aportes[d.k]={recebido:w.rec,consorcio:w.alloc.consorcio,acordos:w.alloc.acordos,lance:w.alloc.lance,reserva:w.alloc.reserva,arca:w.alloc.arca};

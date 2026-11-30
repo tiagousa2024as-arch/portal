@@ -616,3 +616,24 @@ button[aria-disabled="true"]{opacity:.55}
 .desejo-pergunta{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-raised);font-weight:600}
 
 @media (prefers-reduced-motion:reduce){.volante-roda.gira svg,.passo.ok .passo-n{animation:none}.passo-barra i{transition:none}}
+
+/* ---- Perfil ---- */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.avatar{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--brand);color:#fff;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar b{font-size:1.05rem}
+.avatar.grande{width:96px;height:96px}.avatar.grande b{font-size:2.4rem}
+.perfil-topo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-top:24px}
+.perfil-foto{position:relative;cursor:pointer;border-radius:50%}
+.perfil-foto:focus-within{outline:3px solid var(--brand);outline-offset:3px}
+.perfil-cam{position:absolute;right:-2px;bottom:-2px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface-raised);border:2px solid var(--line);font-size:1rem}
+.perfil-nome{margin:6px 0 0;font-size:1.3rem}
+.perfil-mail{margin:0;color:var(--muted);word-break:break-all}
+.conta-opcoes{padding:4px 0}
+.conta-op{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;padding:0 18px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.conta-op:last-child{border-bottom:0}
+.conta-op span{color:var(--muted);font-size:1.3rem}
+.conta-apagar{padding:12px 18px}.conta-apagar summary{cursor:pointer;color:var(--red, #c0392b);font-weight:600;min-height:32px}
+.ola{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ola-avatar{border:0;background:none;padding:0;border-radius:50%;cursor:pointer}
+.ola-avatar:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
