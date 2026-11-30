@@ -37,3 +37,23 @@ A base visual já era boa: tokens claro/escuro, barra inferior no celular, área
 - Acessibilidade (axe, WCAG 2.2 AA, 9 abas × claro/escuro, 390×844): estava com contraste baixo nas linhas zeradas do Sábado, campos sem rótulo e tabelas roláveis sem foco → **0 violações graves/críticas** e sem rolagem horizontal.
 
 Pendências: o guia `/design` ainda não mostra todos os componentes; "Olá, Tiago" e rótulos pessoais viram dados do usuário na fase 05.
+
+## 2026-11-29 · Fase 04 — primeira página interativa · COMPLETA
+- O app saiu de `/` e foi para `/app`. `/` virou a landing pública. Quem já tem sessão (ex.: o app instalado no iPhone) é levado direto para `/app`. O login, o manifest (`start_url`), o service worker e os avisos no celular apontam para `/app`.
+- Simulador da cascata sem login (`app/simulador.tsx` + `lib/domain/simulador.ts`, testado): valor da semana em US$ ou R$, caixas que liga e desliga com valores editáveis, barras animadas (desligadas com movimento reduzido) e prazo de cada meta calculado pelo domínio.
+- Seções: como funciona, para quem é, disciplina, planos (Grátis / Pro "preço de lançamento", sem checkout quebrado), perguntas frequentes, lista de espera, rodapé com aviso de "não é recomendação de investimento".
+- Lista de espera: `POST /api/waitlist` (Zod, honeypot, limite por IP), grava na tabela `waitlist` (adicionada ao `supabase/schema.sql`) ou em `data/waitlist.json` sem Supabase.
+- SEO: metadata, `robots.txt`, `sitemap.xml`, imagem de compartilhamento gerada, `SITE_URL`. Termos e Privacidade como **rascunho para revisão jurídica**.
+- Eventos sem dado pessoal (`lib/track.ts`): landing_view, simulator_used, waitlist_joined.
+- Verificado no Chrome headless: iPhone (claro/escuro), Android e desktop sem rolagem horizontal e com **0 violações AA graves**; simulador, troca de moeda, desligar caixa, lista de espera (sucesso, e-mail inválido → 400, robô → ignorado), redirecionamentos de login. Landing com 110 kB no primeiro carregamento.
+
+Pendências: botão "Ver demonstração" (modo demo do app) fica para quando existir o modo demo; preço do Pro a definir.
+
+## Env needed (acumulado)
+- `ACORDOS_DIAS` (temporária), `SITE_URL`.
+- Rodar o SQL novo da tabela `waitlist` no Supabase (final do `supabase/schema.sql`).
+
+## Próximas fases — precisam de você
+- 05 (contas e multiusuário): precisa de um projeto Supabase de teste com Auth ligado, para provar as regras de segurança (RLS) antes de mexer nos seus dados reais.
+- 07 (Lastro por usuário): chave da Anthropic num ambiente de teste.
+- 08 (cobrança): chaves de teste da Stripe e a decisão do preço.

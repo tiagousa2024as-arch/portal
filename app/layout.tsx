@@ -6,6 +6,7 @@ import "@fontsource/public-sans/500.css";
 import "@fontsource/public-sans/600.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.SITE_URL || "https://primeirageracao.com.br"),
   title: "Primeira Geração",
   description: "A fundação que você constrói, um sábado de cada vez.",
   manifest: "/manifest.webmanifest",

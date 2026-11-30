@@ -10,7 +10,7 @@ export async function POST(req: Request) {
   if (!certa || senha !== certa) {
     return NextResponse.redirect(new URL("/login?erro=1", req.url), 303);
   }
-  const res = NextResponse.redirect(new URL("/", req.url), 303);
+  const res = NextResponse.redirect(new URL("/app", req.url), 303);
   res.cookies.set(COOKIE, await createToken(), cookieOptions);
   return res;
 }

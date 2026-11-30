@@ -63,7 +63,7 @@ export async function GET(req: Request) {
   webpush.setVapidDetails(assunto, publica, privada);
   let enviados = 0;
   for (const aviso of lista) {
-    const payload = JSON.stringify({ title: aviso.titulo, body: aviso.corpo, tag: aviso.id, url: "/" });
+    const payload = JSON.stringify({ title: aviso.titulo, body: aviso.corpo, tag: aviso.id, url: "/app" });
     let algum = false;
     for (const sub of inscritos.itens) {
       try {

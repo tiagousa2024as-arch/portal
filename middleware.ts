@@ -2,10 +2,22 @@ import { NextResponse, type NextRequest } from "next/server";
 import { cronAutorizado } from "@/lib/briefing/cron";
 import { COOKIE, verifyToken } from "@/lib/session";
 
-// Tudo exige login, menos a página de login, a rota de login e os arquivos públicos do app.
+// Páginas públicas do site (landing, termos, privacidade, SEO) e a lista de espera.
+const PUBLICAS = new Set(["/termos", "/privacidade", "/robots.txt", "/sitemap.xml", "/api/waitlist"]);
+
+// Tudo do app exige login. O site público e os arquivos do app ficam abertos.
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  // Landing: quem já tem sessão (ex.: o app instalado no celular) vai direto para o portal.
+  if (pathname === "/") {
+    const logado = await verifyToken(req.cookies.get(COOKIE)?.value);
+    return logado ? NextResponse.redirect(new URL("/app", req.url)) : NextResponse.next();
+  }
+
   const open =
+    PUBLICAS.has(pathname) ||
+    pathname.startsWith("/opengraph-image") ||
     pathname === "/login" ||
     pathname === "/api/login" ||
     pathname === "/manifest.webmanifest" ||
