@@ -560,3 +560,19 @@ html.modal-aberto{overflow:hidden}
 .desejo-ia p+p{margin-top:6px}
 .desejo-veredito{font-family:var(--font-display);font-weight:700;font-size:1.1rem;color:var(--text);display:flex;align-items:center;gap:8px}
 .desejo-veredito::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+/* próximo passo: uma ação clara por vez */
+.proximo{display:flex;gap:16px;align-items:flex-start;margin-top:16px;border:2px solid var(--brand);background:var(--surface-raised)}
+.proximo h2{margin:2px 0 4px;font-size:1.3rem}
+.proximo .sub{margin:0 0 14px}
+.proximo-ico{font-size:2.4rem;line-height:1;flex:none}
+.proximo-rot{margin:0;font-size:var(--text-caption);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
+button.main.grande{min-height:52px;font-size:1.05rem;padding:14px 22px}
+@media (max-width:560px){.proximo{flex-direction:column;gap:8px}.proximo button.main.grande{width:100%}}
+/* tour */
+.tour{text-align:center;padding:6px 4px}
+.tour-ico{font-size:3.2rem;margin:4px 0 2px;line-height:1}
+.tour h2{margin:6px 0}
+.tour .sub{max-width:34ch;margin:0 auto}
+.tour-pontos{display:flex;gap:6px;justify-content:center;margin:16px 0 4px}
+.tour-pontos i{width:8px;height:8px;border-radius:50%;background:var(--border)}
+.tour-pontos i.on{background:var(--brand);width:22px;border-radius:99px}

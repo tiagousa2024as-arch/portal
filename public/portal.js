@@ -176,7 +176,7 @@
     var s=S.saldos,C=S.cfg, lanceOk=s.lance>=C.lanceMeta, resOk=C.reservaMeta>0&&s.reserva>=C.reservaMeta;
     if(C.aptoMeta>0&&s.apto>=C.aptoMeta) return ['Fase 3: Liberdade','Apartamento conquistado. ARCA é o motor.'];
     if(lanceOk&&resOk) return ['Fase 2: Crescimento','Hora de abastecer a caixinha Apartamento.'];
-    return ['Fase 1: Construção',FUND()?(lanceOk?'Lance completo. Enchendo a reserva.':'Construindo o lance e a reserva.'):(!(C.lanceMeta>0)?'Comece montando a sua cascata.':(lanceOk?META()+': meta completa. Enchendo a reserva.':'Construindo '+META()+' e a reserva.'))];
+    return ['Fase 1: Construção',FUND()?(lanceOk?'Lance completo. Enchendo a reserva.':'Construindo o lance e a reserva.'):(!(C.lanceMeta>0)?'Comece montando a sua cascata.':(lanceOk?META()+': meta completa. Enchendo a reserva.':'Juntando para '+META()+' e para a reserva.'))];
   }
 
   /* ---------- finanças ---------- */
@@ -699,11 +699,40 @@
     return true;
   }
 
+  /* ---------- simples como deve ser: um próximo passo por vez ---------- */
+  function proximoPasso(){
+    if(!FUND()&&!(num(S.cfg.entrada)>0)) return null;
+    var ref=satOnOrBefore(today()), k=ymd(ref), cyc=cycleOf(ref), dias=(6-today().getDay()+7)%7;
+    if(cyc.idx>0&&!S.aportes[k]) return {ico:'💰',t:'Recebeu? Divida o dinheiro',d:'O app mostra quanto vai para cada caixinha, na ordem certa. É só seguir.',b:'Dividir agora',act:'ir-sab',k:k};
+    if(cyc.idx===0&&!S.checkins[k]) return {ico:'🏠',t:'Semana do aluguel',d:'Separe o dinheiro do aluguel. Depois responda o check-in da semana.',b:'Fazer o check-in',go:'checkin'};
+    if(!S.checkins[k]) return {ico:'✅',t:'Faça o check-in da semana',d:'Seis perguntinhas rápidas. Cada semana vira uma pedra no seu muro.',b:'Responder agora',go:'checkin'};
+    if(num(S.saldos.arcaInvestir)>0) return {ico:'📈',t:'Tem dinheiro esperando para investir',d:'Veja como dividir '+money(S.saldos.arcaInvestir)+' entre as 4 partes da Arca.',b:'Ver a Arca',go:'arca'};
+    return {ico:'🎉',t:'Tudo em dia!',d:dias===0?'Você já fez tudo de hoje. Até o próximo sábado.':'Volte no sábado'+(dias===1?' (é amanhã).':', faltam '+dias+' dias.')+' Enquanto isso, antes de gastar, use o Quero comprar.',b:'Quero comprar…',act:'desejo-open'};
+  }
+  function proximoHtml(){
+    var p=proximoPasso(); if(!p) return '';
+    var btn='<button type="button" class="main grande" '+(p.act?'data-act="'+p.act+'"'+(p.k?' data-k="'+p.k+'"':''):'data-go="'+p.go+'"')+'>'+esc(p.b)+'</button>';
+    return '<section class="card proximo" aria-labelledby="prox-t"><span class="proximo-ico" aria-hidden="true">'+p.ico+'</span><div><p class="proximo-rot">Agora</p><h2 id="prox-t">'+esc(p.t)+'</h2><p class="sub">'+esc(p.d)+'</p>'+btn+'</div></section>';
+  }
+  var TOUR=[
+    ['👋','Bem-vindo à Primeira Geração','Aqui o seu dinheiro vira patrimônio, um sábado de cada vez. Leva 30 segundos para entender.'],
+    ['🗓️','Sábado: quando o dinheiro cair','Abra o Sábado e diga quanto chegou. O app mostra quanto vai para cada caixinha, em ordem.'],
+    ['✅','Check-in: toda semana','Seis perguntinhas rápidas. Cada semana feita vira uma pedra no seu muro e conta para os marcos surpresa.'],
+    ['🛍️','Quero comprar: antes de gastar','Diga o que quer comprar. O app mostra quanto custa em horas de trabalho e a IA diz se vale agora.'],
+    ['🏁','Pronto!','No Início sempre aparece o próximo passo. É só seguir o botão verde.']
+  ];
+  function tourHtml(){
+    var i=view.tourPasso||0, t=TOUR[i], ult=i===TOUR.length-1;
+    var pontos=TOUR.map(function(_,j){return '<i class="'+(j===i?'on':'')+'"></i>'}).join('');
+    return '<div class="tour"><p class="tour-ico" aria-hidden="true">'+t[0]+'</p><h2>'+esc(t[1])+'</h2><p class="sub">'+esc(t[2])+'</p><div class="tour-pontos" role="img" aria-label="Passo '+(i+1)+' de '+TOUR.length+'">'+pontos+'</div>'
+      +'<div class="actions" style="justify-content:center"><button type="button" class="main grande" data-act="tour-prox">'+(ult?'Começar':'Próximo')+'</button>'+(ult?'':'<button type="button" class="ghost" data-act="tour-pular">Pular</button>')+'</div></div>';
+  }
   function tInicio(){
     if(view.mural) return muralCheio();
     var st=streaks(), f=fase(), prox=satOnOrAfter(today()), cyc=cycleOf(prox), M=marcos(), ok=M.filter(function(m){return m[1]}).length;
     var tipo=cyc.idx===0?'Aluguel':'Cascata '+cyc.idx;
     var h='<div class="home">'+sangueHtml()+'<h1>Olá'+(NOME()?', '+esc(NOME()):'')+'</h1><p class="sub">'+f[0]+' · '+esc(f[1])+'</p>';
+    h+=proximoHtml();
     if(FUND()){ h+=htmlBriefing(); h+=htmlComando(); }
     if(!FUND()&&!(num(S.cfg.entrada)>0)) h+='<section class="card lembrete" style="margin-top:16px"><h2>Monte a sua cascata</h2><p class="sub">Conte a sua vida financeira em poucas frases. A IA preenche, você confere e a cascata fica pronta.</p><div class="actions"><button type="button" class="main" data-act="ob-abrir">Montar minha cascata</button></div></section>';
     if(FUND()) h+=htmlInsights();
@@ -871,6 +900,7 @@
     if(Array.isArray(saved.caixinhasMov)) base.caixinhasMov=saved.caixinhasMov;
     if(Array.isArray(saved.outrasContas)) base.outrasContas=saved.outrasContas;
     if(Array.isArray(saved.marcosVistos)) base.marcosVistos=saved.marcosVistos;
+    if(saved.tourVisto) base.tourVisto=true;
     if(saved.conferencia&&typeof saved.conferencia==='object'&&saved.conferencia.data) base.conferencia=saved.conferencia;
     if(base.cfg.esconderSabedoria==null) base.cfg.esconderSabedoria=false;
     if(saved.feitos&&typeof saved.feitos==='object'&&!Array.isArray(saved.feitos)) base.feitos=saved.feitos;
@@ -2255,11 +2285,12 @@
   }
   // Só redesenha o pop-up quando muda de tipo ou quando uma ação pede (forcar): não perde o que a pessoa digitou.
   function atualizarModal(forcar){
-    var tipo=precisaOnboarding()?'ob':(view.festas&&view.festas.length?'festa':(view.desejoOpen?'desejo':null));
+    var tipo=precisaOnboarding()?'ob':(view.festas&&view.festas.length?'festa':(loaded&&!S.tourVisto?'tour':(view.desejoOpen?'desejo':null)));
     if(tipo===view.modalTipo&&!forcar) return;
     view.modalTipo=tipo;
     if(tipo==='ob'){ modal(obModal(),'Montar a sua cascata'); return; }
     if(tipo==='festa'){ var f=view.festas[0]; modal(festaHtml(f.titulo,f.texto),'Parabéns'); return; }
+    if(tipo==='tour'){ modal(tourHtml(),'Como usar'); return; }
     if(tipo==='desejo'){ modal(desejoModal(),'Quero comprar'); return; }
     modal(null);
   }
@@ -2571,6 +2602,9 @@
     if(d.act==='se-salvar'){var sv=seValores(); if(!Array.isArray(S.cenarios)) S.cenarios=[];
       S.cenarios.push({data:ymd(today()), extra:sv.extra, aporte:sv.aporte, taxa:sv.taxa});
       commit(); flash('Cenário salvo.'); return}
+    if(d.act==='tour-prox'){ view.tourPasso=(view.tourPasso||0)+1; if(view.tourPasso>=TOUR.length){ S.tourVisto=true; view.tourPasso=0; view.modalTipo=null; modal(null); commit(); return; } atualizarModal(true); return}
+    if(d.act==='tour-pular'){ S.tourVisto=true; view.tourPasso=0; view.modalTipo=null; modal(null); commit(); return}
+    if(d.act==='ir-sab'){ view.sab=parse(d.k); view.rec=null; S.tab='sabado'; window.scrollTo(0,0); commit(); return}
     if(d.act==='desejo-open'){view.desejoOpen=true;view.desejoOut=null;view.desejoIA=null;view.desejoPick=false;atualizarModal(true);return}
     if(d.act==='desejo-fechar'||d.act==='desejo-comprar'){view.desejoOpen=false;view.desejoOut=null;view.desejoIA=null;view.desejoPick=false;atualizarModal(true);if(d.act==='desejo-comprar')flash('Decisão sua. Boa compra.');return}
     if(d.act==='desejo-cfg'){var renda=document.getElementById('desejoRenda'), horas=document.getElementById('desejoHoras');
