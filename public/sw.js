@@ -7,13 +7,13 @@ self.addEventListener("push", function (event) {
     body: corpo,
     lang: "pt-BR",
     tag: data.tag || "portal",
-    data: { url: data.url || "/" }
+    data: { url: data.url || "/app" }
   }));
 });
 
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
-  var url = (event.notification.data && event.notification.data.url) || "/";
+  var url = (event.notification.data && event.notification.data.url) || "/app";
   event.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (lista) {
     for (var i = 0; i < lista.length; i++) {
       if (lista[i].url.indexOf(self.location.origin) === 0 && "focus" in lista[i]) return lista[i].focus();

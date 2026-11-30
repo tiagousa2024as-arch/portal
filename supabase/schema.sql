@@ -70,3 +70,12 @@ alter table public.ai_logs enable row level security;
 insert into storage.buckets (id, name, public)
 select 'sonhos', 'sonhos', false
 where not exists (select 1 from storage.buckets where id = 'sonhos');
+
+-- Lista de espera do site público. RLS ligado, sem política: só o servidor grava.
+create table if not exists public.waitlist (
+  email text primary key,
+  origem text not null default 'landing',
+  criado_em timestamptz not null default now()
+);
+
+alter table public.waitlist enable row level security;

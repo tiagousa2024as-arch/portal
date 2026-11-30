@@ -1,5 +1,5 @@
 (function(){
-  var DEFAULT={"tab": "inicio", "cfg": {"entrada": 10000, "cambio": 5, "consorcio": 1075.68, "lanceMensal": 3300, "lanceMeta": 20000, "reservaMeta": 0, "pctReserva": 0.625, "taxa": 0.05, "idade": 33, "metaMilhao": 1000000, "aptoMeta": 1000000, "carroMeta": 600000, "rendaLiquida": "", "horasMes": "", "esconderSabedoria": false}, "acordos": [{"nome": "Zema", "valor": 614.81, "inicio": "2026-11", "n": 2}, {"nome": "Recovery", "valor": 84.67, "inicio": "2026-10", "n": 47}, {"nome": "Ipanema", "valor": 53.08, "inicio": "2026-10", "n": 18}], "saldos": {"reserva": 76.92, "lance": 1, "apto": 1, "carro": 1, "arcaInvestir": 0, "A": 0, "R": 0, "C": 0, "I": 0, "dividendos": 0}, "aportes": {}, "checkins": {}, "escolhas": [], "sonhos": [], "timeline": [], "cenarios": [], "livros": [{"id": "graham", "titulo": "O Investidor Inteligente", "autor": "Benjamin Graham", "status": "quero ler", "inicio": "", "fim": "", "ideia": ""}, {"id": "housel", "titulo": "A Psicologia Financeira", "autor": "Morgan Housel", "status": "quero ler", "inicio": "", "fim": "", "ideia": ""}, {"id": "nigro", "titulo": "Do Mil ao Milhão", "autor": "Thiago Nigro", "status": "quero ler", "inicio": "", "fim": "", "ideia": ""}, {"id": "clear", "titulo": "Hábitos Atômicos", "autor": "James Clear", "status": "quero ler", "inicio": "", "fim": "", "ideia": ""}, {"id": "holiday", "titulo": "O Obstáculo é o Caminho", "autor": "Ryan Holiday", "status": "quero ler", "inicio": "", "fim": "", "ideia": ""}], "feitos": {}, "negocios": ["Cráton/Stratum", "OPERO", "Lojas online", "Curso online"], "movs": [], "seq": 1, "ativos": [{"t": "BOVA11", "l": "A", "nome": "ETF Ibovespa", "qtd": 0, "pm": 0, "preco": 0, "hist": []}, {"t": "HGLG11", "l": "R", "nome": "FII galpões logísticos", "qtd": 0, "pm": 0, "preco": 0, "hist": []}, {"t": "XPML11", "l": "R", "nome": "FII shoppings", "qtd": 0, "pm": 0, "preco": 0, "hist": []}, {"t": "KNRI11", "l": "R", "nome": "FII lajes e galpões", "qtd": 0, "pm": 0, "preco": 0, "hist": []}, {"t": "KNCR11", "l": "R", "nome": "FII títulos imobiliários", "qtd": 0, "pm": 0, "preco": 0, "hist": []}, {"t": "Tesouro IPCA+ 2035", "l": "C", "nome": "Tesouro Direto", "qtd": 0, "pm": 0, "preco": 0, "hist": []}, {"t": "IVVB11", "l": "I", "nome": "ETF S&P 500", "qtd": 0, "pm": 0, "preco": 0, "hist": []}], "caixinhasMov": [], "conferencia": null, "outrasContas": [{"nome": "PicPay", "funcao": "", "saldo": 0}], "avisos": {"sabado": false, "arca": false, "contas": false, "nudge": false, "revisao": false}};
+  var DEFAULT={"tab": "inicio", "cfg": {"entrada": 0, "cambio": 5, "consorcio": 0, "lanceMensal": 0, "lanceMeta": 0, "reservaMeta": 0, "pctReserva": 0.625, "taxa": 0.05, "idade": "", "metaMilhao": 1000000, "aptoMeta": 0, "carroMeta": 0, "rendaLiquida": "", "horasMes": "", "esconderSabedoria": false}, "acordos": [], "saldos": {"reserva": 0, "lance": 0, "apto": 0, "carro": 0, "arcaInvestir": 0, "A": 0, "R": 0, "C": 0, "I": 0, "dividendos": 0}, "aportes": {}, "checkins": {}, "escolhas": [], "sonhos": [], "timeline": [], "cenarios": [], "livros": [{"id": "graham", "titulo": "O Investidor Inteligente", "autor": "Benjamin Graham", "status": "quero ler", "inicio": "", "fim": "", "ideia": ""}, {"id": "housel", "titulo": "A Psicologia Financeira", "autor": "Morgan Housel", "status": "quero ler", "inicio": "", "fim": "", "ideia": ""}, {"id": "nigro", "titulo": "Do Mil ao Milhão", "autor": "Thiago Nigro", "status": "quero ler", "inicio": "", "fim": "", "ideia": ""}, {"id": "clear", "titulo": "Hábitos Atômicos", "autor": "James Clear", "status": "quero ler", "inicio": "", "fim": "", "ideia": ""}, {"id": "holiday", "titulo": "O Obstáculo é o Caminho", "autor": "Ryan Holiday", "status": "quero ler", "inicio": "", "fim": "", "ideia": ""}], "feitos": {}, "negocios": [], "movs": [], "seq": 1, "ativos": [{"t": "BOVA11", "l": "A", "nome": "ETF Ibovespa", "qtd": 0, "pm": 0, "preco": 0, "hist": []}, {"t": "HGLG11", "l": "R", "nome": "FII galpões logísticos", "qtd": 0, "pm": 0, "preco": 0, "hist": []}, {"t": "XPML11", "l": "R", "nome": "FII shoppings", "qtd": 0, "pm": 0, "preco": 0, "hist": []}, {"t": "KNRI11", "l": "R", "nome": "FII lajes e galpões", "qtd": 0, "pm": 0, "preco": 0, "hist": []}, {"t": "KNCR11", "l": "R", "nome": "FII títulos imobiliários", "qtd": 0, "pm": 0, "preco": 0, "hist": []}, {"t": "Tesouro IPCA+ 2035", "l": "C", "nome": "Tesouro Direto", "qtd": 0, "pm": 0, "preco": 0, "hist": []}, {"t": "IVVB11", "l": "I", "nome": "ETF S&P 500", "qtd": 0, "pm": 0, "preco": 0, "hist": []}], "caixinhasMov": [], "conferencia": null, "outrasContas": [], "avisos": {"sabado": false, "arca": false, "contas": false, "nudge": false, "revisao": false}};
   var S=JSON.parse(JSON.stringify(DEFAULT));
   var brl=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
   var compact=new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1});
@@ -87,6 +87,14 @@
       if(k>=0&&k<a.n) t+=num(a.valor);
     }); return Math.round(t*100)/100;
   }
+  function acordosTexto(mes){ // credores com parcela neste mês, com o dia quando existir
+    var p=[]; (S.acordos||[]).forEach(function(a){
+      if(!a.inicio||!(a.n>0)) return;
+      var i=a.inicio.split('-'), m=mes.split('-'), k=(+m[0]-+i[0])*12+(+m[1]-+i[1]);
+      if(k>=0&&k<a.n) p.push((a.nome||'Acordo')+(a.dia>=1&&a.dia<=31?' dia '+a.dia:''));
+    });
+    return p.length?p.join(', '):'Nenhuma parcela neste mês';
+  }
   function fiiDoMes(mes){var p=mes.split('-');var k=((+p[0]-2026)*12+(+p[1]-10))%4;return FIIS[(k+4)%4]}
 
   /* ---------- cascata ---------- */
@@ -109,7 +117,21 @@
     if(left>0){ if(t.cheia) out.arca+=left; else out.reserva+=left; }
     return out;
   }
-  function semana(d){ // alocação de um sábado de cascata
+  function semana(d){ // alocação de um sábado de cascata — os números vêm de lib/domain quando a ponte está carregada
+    var D=window.PGDomain;
+    if(D&&D.brasileiroEuaSemanal){
+      try{
+        var k0=ymd(d), p=D.brasileiroEuaSemanal.planoDoSabado(S,d,(view.rec!=null&&view.recKey===k0)?view.rec:null);
+        if(!p.aluguel){
+          var c0=cycleOf(d), m=p.metas, out0={};
+          ORDER.forEach(function(k){out0[k]=p.alloc[k]/100});
+          return {cyc:c0,t:{consorcio:m.consorcio/100,acordos:m.acordos/100,lance:m.lance/100,reserva:m.reserva/100,arca:m.arca/100,cheia:m.cheia},rec:p.recebido/100,alloc:out0,done:p.feito};
+        }
+      }catch(e){}
+    }
+    return semanaV1(d);
+  }
+  function semanaV1(d){ // cálculo antigo, mantido como reserva (tests/golden prova a paridade)
     var cyc=cycleOf(d), t=metas(cyc), key=ymd(d), before=0, mine=null;
     for(var i=0;i<cyc.sats.length;i++){
       var k=ymd(cyc.sats[i]), a=S.aportes[k];
@@ -144,7 +166,7 @@
   }
   function fase(){
     var s=S.saldos,C=S.cfg, lanceOk=s.lance>=C.lanceMeta, resOk=C.reservaMeta>0&&s.reserva>=C.reservaMeta;
-    if(s.apto>=C.aptoMeta) return ['Fase 3: Liberdade','Apartamento conquistado. ARCA é o motor.'];
+    if(C.aptoMeta>0&&s.apto>=C.aptoMeta) return ['Fase 3: Liberdade','Apartamento conquistado. ARCA é o motor.'];
     if(lanceOk&&resOk) return ['Fase 2: Crescimento','Hora de abastecer a caixinha Apartamento.'];
     return ['Fase 1: Construção',lanceOk?'Lance completo. Enchendo a reserva.':'Construindo o lance e a reserva.'];
   }
@@ -472,7 +494,7 @@
     });
     return {
       cfg:{entrada:S.cfg.entrada, consorcio:S.cfg.consorcio, lanceMensal:S.cfg.lanceMensal, lanceMeta:S.cfg.lanceMeta, reservaMeta:S.cfg.reservaMeta, pctReserva:S.cfg.pctReserva, taxa:S.cfg.taxa, aptoMeta:S.cfg.aptoMeta},
-      acordos:(S.acordos||[]).map(function(a){ return {nome:a.nome, valor:a.valor, inicio:a.inicio, n:a.n} }),
+      acordos:(S.acordos||[]).map(function(a){ return {nome:a.nome, valor:a.valor, inicio:a.inicio, n:a.n, dia:a.dia} }),
       saldos:S.saldos,
       aportes:S.aportes,
       checkins:ch,
@@ -757,12 +779,12 @@
     var w=semana(d), a=w.alloc, t=w.t, mes=cyc.mes, fii=fiiDoMes(mes);
     var bonus=cyc.idx>3;
     h+='<div class="card" style="margin-top:12px"><div class="row"><span class="pill">Cascata '+cyc.idx+(bonus?' · bônus':'')+'</span>'+(w.done?'<span class="pill seal">Feito</span>':'')+(motion.flow?'<span class="laid"><i class="stone solid is-new"></i></span>':'')+'</div>';
-    h+='<div class="field" style="margin-top:12px"><span>Quanto chegou este sábado (R$)</span><input data-rec="'+key+'" inputmode="decimal" value="'+(Math.round(w.rec*100)/100)+'"'+(w.done?' disabled':'')+'></div>';
-    var L=[['consorcio','Co','var(--muted)','Consórcio','Separar para o boleto (vence ~dia 18)'],['acordos','Ac','var(--muted)','Acordos','Recovery dia 25'+(acordosNo(mes)>200?', Zema dia 5':'')+', Ipanema'],
+    h+='<label class="field" style="margin-top:12px"><span>Quanto chegou este sábado (R$)</span><input data-rec="'+key+'" inputmode="decimal" value="'+(Math.round(w.rec*100)/100)+'"'+(w.done?' disabled':'')+'></label>';
+    var L=[['consorcio','Co','var(--muted)','Consórcio','Separar para o boleto (vence ~dia 18)'],['acordos','Ac','var(--muted)','Acordos',acordosTexto(mes)],
       ['lance','La','var(--amber)','Caixinha Lance CB650R',w.t.lance>0?'Meta do mês: '+money(t.lance):'Lance completo'],['reserva','Re','var(--blue)','Caixinha Reserva',t.cheia?'Reserva cheia':'Meta do mês: '+money(t.reserva)],
       ['arca','AR','var(--green)','Caixinha ARCA – a investir','Comprar na segunda ou terça']];
     h+='<div class="list'+(motion.flow?' is-flow':'')+'" style="margin-top:8px">';
-    L.forEach(function(l){ var v=a[l[0]]; h+='<div class="li"'+(v>0?'':' style="opacity:.45"')+'><div class="tag" style="--c:'+l[2]+'">'+l[1]+'</div><div><b>'+l[3]+'</b><small>'+esc(l[4])+'</small></div><div class="v num">'+money(v)+'</div></div>'});
+    L.forEach(function(l){ var v=a[l[0]]; h+='<div class="li'+(v>0?'':' is-zero')+'"><div class="tag" style="--c:'+l[2]+'">'+l[1]+'</div><div><b>'+l[3]+'</b><small>'+esc(l[4])+'</small></div><div class="v num">'+money(v)+'</div></div>'});
     h+='</div>';
     h+='<div class="actions">'+(w.done?'<button class="ghost" data-act="undo" data-k="'+key+'">Desfazer</button>':'<button class="main" data-act="exec" data-k="'+key+'">Executei a cascata</button>')+'<button class="ghost" data-go="checkin">Check-in</button></div>';
     h+='<p class="note">Executar soma esses valores nas caixinhas do portal. Ciclo deste mês: entrada de '+money(S.cfg.entrada)+' dividida nos sábados de cascata. FII do mês: '+fii+'.</p></div>';
@@ -1216,7 +1238,7 @@
     h+='<h2>Rumo ao primeiro milhão</h2><div class="grid3"><div class="stat hl"><span>No ritmo atual</span><b class="num">'+(nper(L,patr,meta)||0).toFixed(1).replace('.',',')+' anos</b><span>aos '+Math.round(C.idade+(nper(L,patr,meta)||0))+' anos</span></div>';
     var need=meta*rm()/(Math.pow(1+rm(),48)-1);
     h+='<div class="stat"><span>Para chegar em 4 anos</span><b class="num">'+money(need)+'</b><span>por mês investido</span></div><div class="stat"><span>Falta dos negócios</span><b class="num">'+money(Math.max(0,need-L))+'</b><span>por mês</span></div></div>';
-    h+='<div class="card tw" style="margin-top:10px"><table><thead><tr><th>Cenário</th><th class="v">Por mês</th><th class="v">Milhão em</th><th class="v">Em 10 anos</th><th class="v">Em 20 anos</th></tr></thead><tbody>';
+    h+='<div class="card tw" style="margin-top:10px" tabindex="0" role="region" aria-label="Cenários do primeiro milhão"><table><thead><tr><th>Cenário</th><th class="v">Por mês</th><th class="v">Milhão em</th><th class="v">Em 10 anos</th><th class="v">Em 20 anos</th></tr></thead><tbody>';
     sc.forEach(function(x){var p=L+x[1], a=nper(p,patr,meta); h+='<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+x[2]+';margin-right:6px"></i>'+x[0]+'</td><td class="v">'+money(p)+'</td><td class="v">'+(a===null?'—':a.toFixed(1).replace('.',',')+' anos')+'</td><td class="v">'+compact.format(fv(p,120,patr))+'</td><td class="v">'+compact.format(fv(p,240,patr))+'</td></tr>'});
     h+='</tbody></table></div>';
     var labels=[],series=sc.map(function(x){return {c:x[2],v:[]}}); series.push({c:'var(--amber)',v:[],dash:true});
@@ -1343,9 +1365,9 @@
     if(!(C.reservaMeta>0)) h+='<p class="alert">A meta da reserva ainda está em zero. Os check-ins vão mostrar o seu custo de vida real; a aba Check-in calcula uma sugestão.</p>';
     h+='<h2>Sabedoria da semana</h2><p class="note">Um versículo curto no Início, estável de sábado a sábado.</p><div class="actions"><button type="button" class="ghost" data-act="sab-toggle" aria-pressed="'+(S.cfg.esconderSabedoria?'true':'false')+'">'+(S.cfg.esconderSabedoria?'Mostrar o versículo no Início':'Ocultar o versículo no Início')+'</button></div>';
     h+='<h2>Aparência</h2><div class="seg" style="max-width:420px"><button type="button" data-tema="sistema" aria-pressed="'+((S.tema||'sistema')==='sistema')+'">Sistema</button><button type="button" data-tema="light" aria-pressed="'+(S.tema==='light')+'">Claro</button><button type="button" data-tema="dark" aria-pressed="'+(S.tema==='dark')+'">Escuro</button></div>';
-    h+='<h2>Acordos</h2><div class="card tw"><table><thead><tr><th>Credor</th><th class="v">Parcela</th><th>1ª parcela (mês)</th><th class="v">Parcelas</th><th></th></tr></thead><tbody>';
+    h+='<h2>Acordos</h2><div class="card tw" tabindex="0" role="region" aria-label="Acordos"><table><thead><tr><th>Credor</th><th class="v">Parcela</th><th>1ª parcela (mês)</th><th class="v">Parcelas</th><th class="v">Dia</th><th></th></tr></thead><tbody>';
     S.acordos.forEach(function(a,i){var del=pendingDel==='a:'+i;
-      h+='<tr><td><input data-ac="'+i+'" data-f="nome" value="'+esc(a.nome)+'"></td><td><input data-ac="'+i+'" data-f="valor" inputmode="decimal" value="'+esc(textoDinheiro(a.valor))+'"></td><td><input data-ac="'+i+'" data-f="inicio" type="month" value="'+esc(a.inicio)+'"></td><td><input data-ac="'+i+'" data-f="n" inputmode="decimal" value="'+esc(textoQtd(a.n))+'"></td><td><button class="mini'+(del?' warn':'')+'" data-dela="'+i+'">'+(del?'Confirmar':'×')+'</button></td></tr>'});
+      h+='<tr><td><input data-ac="'+i+'" data-f="nome" aria-label="Credor" value="'+esc(a.nome)+'"></td><td><input data-ac="'+i+'" data-f="valor" inputmode="decimal" aria-label="Valor da parcela" value="'+esc(textoDinheiro(a.valor))+'"></td><td><input data-ac="'+i+'" data-f="inicio" type="month" aria-label="Mês da primeira parcela" value="'+esc(a.inicio)+'"></td><td><input data-ac="'+i+'" data-f="n" inputmode="decimal" aria-label="Número de parcelas" value="'+esc(textoQtd(a.n))+'"></td><td><input data-ac="'+i+'" data-f="dia" inputmode="numeric" aria-label="Dia do vencimento" value="'+esc(a.dia||'')+'"></td><td><button class="mini'+(del?' warn':'')+'" data-dela="'+i+'">'+(del?'Confirmar':'×')+'</button></td></tr>'});
     h+='</tbody></table><div class="actions"><button class="ghost" data-act="addac">Adicionar acordo</button></div></div>';
     h+='<h2>Saldos das caixinhas</h2><div class="grid3">';
     [['reserva','Reserva'],['lance','Lance'],['apto','Apartamento'],['carro','Carro'],['arcaInvestir','ARCA – a investir']].forEach(function(x){h+='<label class="field"><span>'+x[1]+'</span><input data-saldo="'+x[0]+'" inputmode="decimal" value="'+esc(textoDinheiro(S.saldos[x[0]]))+'"></label>'});
@@ -1706,7 +1728,7 @@
     });
     return {
       cfg:{entrada:S.cfg.entrada, cambio:S.cfg.cambio, consorcio:S.cfg.consorcio, lanceMensal:S.cfg.lanceMensal, lanceMeta:S.cfg.lanceMeta, reservaMeta:S.cfg.reservaMeta, pctReserva:S.cfg.pctReserva, taxa:S.cfg.taxa, idade:S.cfg.idade, metaMilhao:S.cfg.metaMilhao, aptoMeta:S.cfg.aptoMeta, carroMeta:S.cfg.carroMeta, rendaLiquida:S.cfg.rendaLiquida, horasMes:S.cfg.horasMes},
-      acordos:(S.acordos||[]).map(function(a){return {nome:a.nome, valor:a.valor, inicio:a.inicio, n:a.n}}),
+      acordos:(S.acordos||[]).map(function(a){return {nome:a.nome, valor:a.valor, inicio:a.inicio, n:a.n, dia:a.dia}}),
       saldos:S.saldos, aportes:S.aportes, checkins:ch,
       caixinhasMov:(S.caixinhasMov||[]).slice(-400).map(function(m){return {caixinha:m.caixinha, tipo:m.tipo, valor:m.valor, data:m.data, motivo:corta(m.motivo,120), origem:m.origem}}),
       bandaFora:S.bandaFora||{},
@@ -2166,7 +2188,7 @@
       else S.cfg[d.cfg]=num(t.value);
       commit();return}
     if(d.saldo){S.saldos[d.saldo]=num(t.value);commit();return}
-    if(d.ac!=null&&d.f){var a=S.acordos[+d.ac]; a[d.f]=(d.f==='nome'||d.f==='inicio')?t.value:num(t.value); commit(); return}
+    if(d.ac!=null&&d.f){var a=S.acordos[+d.ac]; if(d.f==='dia'){var dd=Math.round(num(t.value)); if(dd>=1&&dd<=31) a.dia=dd; else delete a.dia;} else a[d.f]=(d.f==='nome'||d.f==='inicio')?t.value:num(t.value); commit(); return}
     if(d.rec){view.rec=num(t.value);view.recKey=d.rec;render();return}
     if(t.id==='impFile'&&t.files&&t.files[0]){var fr=new FileReader();fr.onload=function(){try{var o=JSON.parse(fr.result); if(o&&o.cfg&&o.saldos){S=mergeState(o);commit();flash('Backup restaurado')} else flash('Arquivo inválido')}catch(e){flash('Arquivo inválido')}};fr.readAsText(t.files[0]);return}
     if(d.sonhoFoto&&t.files&&t.files[0]){var sid=d.sonhoFoto, file=t.files[0];

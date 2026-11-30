@@ -1,0 +1,14 @@
+---
+description: Primeira Geração v2 — engineering and design bar (always on)
+alwaysApply: true
+---
+- Read pg-loop/MASTER.md and pg-loop/PROGRESS.md before large changes.
+- The AI interprets, the code calculates: every financial number comes from tested code in lib/domain.
+- Money = integer minor units + currency. No floats, no toFixed for money.
+- TypeScript strict; Zod at every boundary; no `any` without a comment.
+- Every user table has user_id + RLS. Never trust a client-sent user id. Service-role key server-only.
+- Never edit .env files; add new variables to .env.example.
+- Never push, deploy or run live-mode Stripe / production Supabase commands.
+- Mobile-first, iPhone-safe (safe-area insets, 100dvh, 16px inputs, 44px targets), WCAG 2.2 AA, reduced motion.
+- No dead buttons: every control works or is hidden behind a flag. Loading/empty/error/success states on every screen.
+- Copy pt-BR first through i18n. No investment recommendations of specific securities to customers.

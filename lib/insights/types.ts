@@ -36,7 +36,7 @@ export type EstadoInsights = {
     taxa?: number;
     aptoMeta?: number;
   };
-  acordos?: { nome?: string; valor?: number; inicio?: string; n?: number }[];
+  acordos?: { nome?: string; valor?: number; inicio?: string; n?: number; dia?: number }[];
   saldos?: Record<string, number | undefined>;
   aportes?: Record<string, Aporte | undefined>;
   checkins?: Record<string, { gastos?: string | number } | undefined>;

@@ -1,4 +1,5 @@
 import { LETRAS, LIMITES } from "./config.ts";
+import { diaDoAcordo } from "../acordos.ts";
 import {
   addDays,
   addMonths,
@@ -102,7 +103,7 @@ function contas(estado: EstadoInsights, hoje: Date): Insight | null {
     );
   }
   for (const a of estado.acordos || []) {
-    const dia = LIMITES.acordosDia[(a.nome || "").trim().toLowerCase()];
+    const dia = diaDoAcordo(a);
     if (!dia || !a.inicio || !(num(a.n) > 0)) continue;
     const quando = proximoDiaDoMes(hoje, dia);
     const mes = ymd(quando).slice(0, 7);
