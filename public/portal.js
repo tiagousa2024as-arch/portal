@@ -191,6 +191,7 @@
     return {n:list.length, valor:Math.round(valor*100)/100};
   }
   function metaDoDesejo(){
+    if(!FUND()) return (num(S.cfg.lanceMeta)>0&&S.saldos.lance<S.cfg.lanceMeta)?META():'a reserva';
     var nome=fase()[0];
     if(nome.indexOf('Fase 2')===0) return 'o apartamento';
     if(nome.indexOf('Fase 3')===0) return 'o primeiro milhão';
@@ -209,35 +210,51 @@
     var h='<section id="desejo" class="card desejo"><h2>Quero comprar…</h2>';
     h+='<p class="desejo-total'+(motion.escolha?' is-laid':'')+'">Escolhas de Primeira Geração: <b class="num">'+money(tot.valor)+'</b> guardados em '+tot.n+' '+(tot.n===1?'decisão':'decisões')+'.</p>';
     if(motion.escolha) h+='<div class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p class="note">Uma pedra a mais na fundação.</p>';
-    if(!view.desejoOpen){
-      h+='<div class="actions"><button type="button" class="main" data-act="desejo-open">Quero comprar…</button></div></section>';
-      return h;
-    }
+    h+='<p class="sub">Antes de comprar, veja quanto isso custa em trabalho, quanto atrasa a sua meta e o que a IA recomenda para a sua situação.</p>';
+    return h+'<div class="actions"><button type="button" class="main" data-act="desejo-open">Quero comprar…</button></div></section>';
+  }
+  function desejoFatos(out){
+    var mes=ymd(today()).slice(0,7), sobra=livre(), fs=fase();
+    return {valor:Math.round(out.valor*100)/100, descricao:String(out.desc||'').slice(0,80),
+      horasDeTrabalho:isFinite(out.horas)?Math.round(out.horas*10)/10:null, diasDeTrabalho:isFinite(out.dias)?Math.round(out.dias*10)/10:null,
+      atrasoDaMetaDias:out.atraso==null?null:Math.round(out.atraso), meta:String(out.meta||'').slice(0,80),
+      sobraLivreMes:Math.round(sobra*100)/100, pesoNaSobraPct:sobra>0?Math.round(out.valor/sobra*1000)/10:null,
+      reservaAtual:Math.round(num(S.saldos.reserva)*100)/100, reservaMeta:Math.round(num(S.cfg.reservaMeta)*100)/100,
+      dividasMes:Math.round(acordosNo(mes)*100)/100, valorEm10Anos:Math.round(out.w*100)/100, fase:fs[0]};
+  }
+  var VEREDITO={esperar:['Melhor esperar','var(--amber)'],comprar_com_cuidado:['Compre com cuidado','var(--blue)'],pode_comprar:['Pode comprar','var(--green)']};
+  function desejoModal(){
+    var h='<div class="desejo-modal"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Quero comprar…</h2><button type="button" class="mini" data-act="desejo-fechar" aria-label="Fechar">×</button></div>';
     if(!trabalhoPronto()){
       h+='<p class="sub">Para traduzir o preço em horas de trabalho, preciso da sua renda líquida e de quantas horas você trabalha no mês.</p>';
-      h+='<div class="grid2" style="margin-top:12px"><label class="field"><span>Renda líquida por mês (R$)</span><input id="desejoRenda" inputmode="decimal" value="'+esc(S.cfg.rendaLiquida||'')+'"></label>';
-      h+='<label class="field"><span>Horas trabalhadas por mês</span><input id="desejoHoras" inputmode="decimal" value="'+esc(S.cfg.horasMes||'')+'"></label></div>';
-      h+='<div class="actions"><button type="button" class="main" data-act="desejo-cfg">Usar estes números</button><button type="button" class="ghost" data-act="desejo-fechar">Fechar</button></div></section>';
-      return h;
+      h+='<div class="grid2" style="margin-top:12px"><label class="field"><span>Renda líquida por mês (R$)</span><input id="desejoRenda" inputmode="decimal" value="'+esc(S.cfg.rendaLiquida||(num(S.cfg.entrada)>0?textoDinheiro(S.cfg.entrada):''))+'"></label>';
+      h+='<label class="field"><span>Horas trabalhadas por mês</span><input id="desejoHoras" inputmode="decimal" value="'+esc(S.cfg.horasMes||'')+'" placeholder="Ex.: 176"></label></div>';
+      return h+'<div class="actions"><button type="button" class="main" data-act="desejo-cfg">Continuar</button></div></div>';
     }
-    var out=view.desejoOut;
-    h+='<div class="grid2" style="margin-top:12px"><label class="field"><span>Valor (R$)</span><input id="desejoVal" inputmode="decimal" value="'+esc(out?out.valor:'')+'"></label>';
-    h+='<label class="field"><span>O que é (opcional)</span><input id="desejoDesc" value="'+esc(out?out.desc:'')+'" placeholder="Ex.: fone novo"></label></div>';
-    h+='<div class="actions"><button type="button" class="main" data-act="desejo-calc">Calcular</button><button type="button" class="ghost" data-act="desejo-fechar">Fechar</button></div>';
+    var out=view.desejoOut, ia=view.desejoIA;
+    h+='<p class="sub">Diga o que é e quanto custa. O app faz as contas e a IA dá a recomendação para a sua situação.</p>';
+    h+='<div class="grid2" style="margin-top:10px"><label class="field"><span>O que é</span><input id="desejoDesc" maxlength="80" value="'+esc(out?out.desc:'')+'" placeholder="Ex.: tênis novo"></label>';
+    h+='<label class="field"><span>Valor (R$)</span><input id="desejoVal" inputmode="decimal" value="'+esc(out?textoDinheiro(out.valor):'')+'"></label></div>';
+    h+='<div class="actions"><button type="button" class="main" data-act="desejo-calc"'+(ia&&ia.carregando?' disabled aria-busy="true"':'')+'>'+(out?'Analisar de novo':'Analisar')+'</button></div>';
     if(out){
-      h+='<div class="desejo-out">';
-      h+='<p>Isso equivale a '+fraseQtd(out.horas,'hora','horas')+' ('+fraseQtd(out.dias,'dia','dias')+') do seu trabalho.</p>';
-      h+=out.atraso==null?'<p>Com a sobra deste mês em zero, não dá para estimar o atraso de '+esc(out.meta)+'.</p>':'<p>Isso atrasa '+esc(out.meta)+' em '+fraseQtd(out.atraso,'dia','dias')+'.</p>';
-      h+='<p>Investido por 10 anos, viraria '+money(out.w)+'.</p></div>';
+      h+='<div class="desejo-fatos">';
+      h+='<div class="stat"><span>Em trabalho</span><b class="num">'+fraseQtd(out.horas,'hora','horas')+'</b><span>'+fraseQtd(out.dias,'dia','dias')+'</span></div>';
+      h+='<div class="stat"><span>Atrasa '+esc(out.meta)+'</span><b class="num">'+(out.atraso==null?'—':fraseQtd(out.atraso,'dia','dias'))+'</b><span>'+(out.atraso==null?'sem sobra este mês':'')+'</span></div>';
+      h+='<div class="stat"><span>Investido 10 anos</span><b class="num">'+money(out.w)+'</b><span>estimativa</span></div></div>';
+      h+='<div class="desejo-ia" aria-live="polite">';
+      if(ia&&ia.carregando) h+='<p class="note">A IA está olhando a sua situação…</p>';
+      else if(ia&&ia.veredito){ var v=VEREDITO[ia.veredito]||['Conselho','var(--brand)']; h+='<p class="desejo-veredito" style="--c:'+v[1]+'">'+v[0]+'</p>'+(ia.conselho?'<p>'+esc(ia.conselho)+'</p>':'<p class="note">Veja os números acima para decidir.</p>'); }
+      else if(ia&&ia.erro) h+='<p class="note">'+esc(ia.erro)+' Os números acima continuam valendo.</p>';
+      h+='</div>';
       if(!view.desejoPick){
-        h+='<div class="actions"><button type="button" class="ghost" data-act="desejo-comprar">Vou comprar mesmo assim</button><button type="button" class="main" data-act="desejo-pick">Desisti, vou guardar</button></div>';
+        h+='<div class="actions"><button type="button" class="main" data-act="desejo-pick">Desisti, vou guardar</button><button type="button" class="ghost" data-act="desejo-comprar">Vou comprar mesmo assim</button></div>';
       }else{
         h+='<label class="field"><span>Guardar em qual caixinha?</span><select id="desejoCaixa">';
-        [['reserva','Reserva'],['lance','Lance'],['apto','Apartamento'],['carro','Carro'],['arcaInvestir','ARCA – a investir']].forEach(function(c){h+='<option value="'+c[0]+'">'+c[1]+'</option>'});
+        [['reserva','Reserva'],['lance',META()],['apto','Apartamento'],['carro','Carro'],['arcaInvestir','ARCA – a investir']].forEach(function(c){h+='<option value="'+c[0]+'">'+esc(c[1])+'</option>'});
         h+='</select></label><div class="actions"><button type="button" class="main" data-act="desejo-guardar">Guardar '+money(out.valor)+'</button><button type="button" class="ghost" data-act="desejo-comprar">Vou comprar mesmo assim</button></div>';
       }
     }
-    return h+'</section>';
+    return h+'</div>';
   }
 
   /* ---------- gráficos ---------- */
@@ -2238,11 +2255,12 @@
   }
   // Só redesenha o pop-up quando muda de tipo ou quando uma ação pede (forcar): não perde o que a pessoa digitou.
   function atualizarModal(forcar){
-    var tipo=precisaOnboarding()?'ob':(view.festas&&view.festas.length?'festa':null);
+    var tipo=precisaOnboarding()?'ob':(view.festas&&view.festas.length?'festa':(view.desejoOpen?'desejo':null));
     if(tipo===view.modalTipo&&!forcar) return;
     view.modalTipo=tipo;
     if(tipo==='ob'){ modal(obModal(),'Montar a sua cascata'); return; }
     if(tipo==='festa'){ var f=view.festas[0]; modal(festaHtml(f.titulo,f.texto),'Parabéns'); return; }
+    if(tipo==='desejo'){ modal(desejoModal(),'Quero comprar'); return; }
     modal(null);
   }
   function render(){
@@ -2354,7 +2372,9 @@
     if(t.id==='nvClasse'){var nvTipo=document.getElementById('nvTipo'); if(nvTipo) nvTipo.innerHTML=htmlTipos(t.value); return}
     if(d.preco!=null){var a=S.ativos[+d.preco], p=num(t.value); if(p>0&&p!==a.preco){setPreco(a,p); commit(); flash('Cotação atualizada')} return}
   });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&view.modalTipo==='desejo'){ view.desejoOpen=false; view.desejoOut=null; view.desejoIA=null; atualizarModal(true); } });
   document.addEventListener('click',function(e){
+    if(view.modalTipo==='desejo'&&e.target.classList&&e.target.classList.contains('pg-modal-fundo')){ view.desejoOpen=false; view.desejoOut=null; view.desejoIA=null; atualizarModal(true); return; }
     var b=e.target.closest('button'); if(!b) return; var d=b.dataset;
     if(d.tema){S.tema=d.tema;commit();return}
     if(d.tab||d.go){if(view.vozModo==='ouvindo'){pararMic();view.vozModo='off'} pararCmd(); var proxTab=d.tab||d.go; if(proxTab!=='inicio') view.mural=false; if(proxTab!=='futuro'){view.linha=false;view.estante=false} if(proxTab!=='ajustes') view.memTela=false; S.tab=proxTab;pendingDel=null;render();window.scrollTo(0,0);return}
@@ -2551,21 +2571,27 @@
     if(d.act==='se-salvar'){var sv=seValores(); if(!Array.isArray(S.cenarios)) S.cenarios=[];
       S.cenarios.push({data:ymd(today()), extra:sv.extra, aporte:sv.aporte, taxa:sv.taxa});
       commit(); flash('Cenário salvo.'); return}
-    if(d.act==='desejo-open'){view.desejoOpen=true;render();var box=document.getElementById('desejo');if(box)box.scrollIntoView({block:'nearest'});return}
-    if(d.act==='desejo-fechar'||d.act==='desejo-comprar'){view.desejoOpen=false;view.desejoOut=null;view.desejoPick=false;render();return}
+    if(d.act==='desejo-open'){view.desejoOpen=true;view.desejoOut=null;view.desejoIA=null;view.desejoPick=false;atualizarModal(true);return}
+    if(d.act==='desejo-fechar'||d.act==='desejo-comprar'){view.desejoOpen=false;view.desejoOut=null;view.desejoIA=null;view.desejoPick=false;atualizarModal(true);if(d.act==='desejo-comprar')flash('Decisão sua. Boa compra.');return}
     if(d.act==='desejo-cfg'){var renda=document.getElementById('desejoRenda'), horas=document.getElementById('desejoHoras');
       var rv=renda?String(renda.value).trim():'', hv=horas?String(horas.value).trim():'';
       if(!(num(rv)>0)||!(num(hv)>0)){flash('Informe a renda e as horas, maiores que zero.');return}
-      S.cfg.rendaLiquida=num(rv);S.cfg.horasMes=num(hv);commit();flash('Números do trabalho salvos');return}
+      S.cfg.rendaLiquida=num(rv);S.cfg.horasMes=num(hv);commit();atualizarModal(true);return}
     if(d.act==='desejo-calc'){var valEl=document.getElementById('desejoVal'), descEl=document.getElementById('desejoDesc');
       var valor=num(valEl?valEl.value:0), desc=descEl?String(descEl.value).trim():'';
       if(!(valor>0)){flash('Informe um valor maior que zero.');return}
       var renda=num(S.cfg.rendaLiquida), horasMes=num(S.cfg.horasMes);
       var horas=valor/(renda/horasMes), dias=horas/(horasMes/30), sobra=livre(), meta=metaDoDesejo();
-      view.desejoOpen=true;view.desejoPick=false;
+      view.desejoPick=false;
       view.desejoOut={valor:valor,desc:desc,horas:horas,dias:dias,atraso:sobra>0?valor*30/sobra:null,meta:meta,w:fv(0,120,valor)};
-      render();return}
-    if(d.act==='desejo-pick'){if(!view.desejoOut)return;view.desejoPick=true;render();return}
+      view.desejoIA={carregando:true}; atualizarModal(true);
+      var pedido=view.desejoOut;
+      fetch('/api/desejo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(desejoFatos(pedido))})
+        .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
+        .then(function(x){ if(view.desejoOut!==pedido) return; view.desejoIA=x.ok?{veredito:x.j.veredito,conselho:x.j.conselho}:{erro:(x.j&&x.j.error)||'Sem conselho agora.'}; if(view.desejoOpen) atualizarModal(true); })
+        .catch(function(){ if(view.desejoOut!==pedido) return; view.desejoIA={erro:'Sem conexão para o conselho.'}; if(view.desejoOpen) atualizarModal(true); });
+      return}
+    if(d.act==='desejo-pick'){if(!view.desejoOut)return;view.desejoPick=true;atualizarModal(true);return}
     if(d.act==='desejo-guardar'){var out=view.desejoOut; if(!out||!(out.valor>0))return;
       var sel=document.getElementById('desejoCaixa'), caixa=sel?sel.value:'reserva';
       if(!S.saldos||S.saldos[caixa]==null){flash('Escolha uma caixinha.');return}
@@ -2574,8 +2600,9 @@
       S.escolhas.push({data:ymd(today()),valor:Math.round(out.valor*100)/100,descricao:out.desc||'',caixinha:caixa});
       anotarCaixa(caixa,'deposito',out.valor,ymd(today()),out.desc||'Escolha de guardar','escolha');
       motion.escolha=true;
-      view.desejoOpen=false;view.desejoOut=null;view.desejoPick=false;
-      commit();flash('Guardado.');return}
+      view.desejoOpen=false;view.desejoOut=null;view.desejoIA=null;view.desejoPick=false;
+      view.festas=(view.festas||[]).concat([{titulo:'Escolha de Primeira Geração', texto:money(out.valor)+' guardados em vez de gastos. Uma pedra a mais na fundação.'}]);
+      view.modalTipo=null; commit();return}
     if(d.act==='comprei'){var al=arcaAlloc(), saiuArca=num(S.saldos.arcaInvestir);['A','R','C','I'].forEach(function(k,i){S.saldos[k]+=al[i]});S.saldos.arcaInvestir=0;round();anotarCaixa('arcaInvestir','retirada',saiuArca,ymd(today()),'Compra da ARCA','compra_arca');commit();flash('Compra registrada');return}
     if(d.act==='div'){var v=num(document.getElementById('divIn').value); if(v>0){S.saldos.dividendos+=v;S.saldos.arcaInvestir+=v;round();anotarCaixa('arcaInvestir','deposito',v,ymd(today()),'Dividendo','dividendo');commit();flash('Dividendo registrado')}return}
     if(d.act==='cx-hist'){view.cxHist=d.cx;view.cxTipo='todos';render();window.scrollTo(0,0);return}

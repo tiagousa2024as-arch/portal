@@ -552,3 +552,11 @@ html.modal-aberto{overflow:hidden}
 @media (prefers-reduced-motion: reduce){.pg-modal-fundo,.pg-modal-caixa,.festa-selo{animation:none}.confete{display:none}.ob-barra i{transition:none}}
 /* menu de cima (computador): itens centralizados com o conteúdo; "safe" evita cortar quando não cabe */
 .nav-in{justify-content:safe center}
+/* pop-up Quero comprar */
+.desejo-fatos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+@media (max-width:420px){.desejo-fatos{grid-template-columns:1fr}}
+.desejo-ia{margin-top:14px;padding:14px;border-radius:var(--radius-m);background:var(--surface-sunken);line-height:1.55;min-height:48px}
+.desejo-ia p{margin:0}
+.desejo-ia p+p{margin-top:6px}
+.desejo-veredito{font-family:var(--font-display);font-weight:700;font-size:1.1rem;color:var(--text);display:flex;align-items:center;gap:8px}
+.desejo-veredito::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
