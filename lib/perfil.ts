@@ -14,11 +14,11 @@ export function idDoEstado(sub: string): string {
   return sub;
 }
 
-// Rotas que usam recursos pagos ou compartilhados (IA, avisos, cotações, fotos, briefings).
+// Rotas que usam recursos pagos ou compartilhados (IA, avisos, cotações, briefings).
 // Hoje ficam só com o fundador; quando a cobrança ligar, viram recursos do plano Pro.
 const SO_FUNDADOR = [
-  "/api/ai", "/api/comando", "/api/memoria", "/api/briefing", "/api/push", "/api/upload",
-  "/api/imagem", "/api/uso", "/api/checkin-voz", "/api/bolsa", "/api/quotes", "/design",
+  "/api/ai", "/api/comando", "/api/memoria", "/api/briefing", "/api/push",
+  "/api/uso", "/api/checkin-voz", "/api/bolsa", "/api/quotes", "/design",
 ];
 
 export function rotaPermitida(pathname: string, perfil: Perfil): boolean {

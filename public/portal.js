@@ -450,7 +450,7 @@
     h+='<div class="bar" style="--c:var(--plum)"><i style="width:'+pc.toFixed(2)+'%"></i></div>';
     h+='<small class="num">'+(c.meta>0?'de '+money(c.meta):'meta a definir')+'</small>';
     h+='<p class="sonho-quando">'+esc(c.meta>0?quandoSonho(c.pmt,c.saldo,c.meta):'Sem data estimada ainda.')+'</p>';
-    if(FUND()) h+='<label class="ghost sonho-up">Escolher foto<input type="file" accept="image/*" data-sonho-foto="'+esc(c.id)+'" hidden></label>';
+    h+='<label class="ghost sonho-up">Escolher foto<input type="file" accept="image/*" data-sonho-foto="'+esc(c.id)+'" hidden></label>';
     if(cheio&&!c.fixo){
       var del=pendingDel==='s:'+c.id;
       h+='<button type="button" class="mini'+(del?' warn':'')+'" data-act="sonho-del" data-sonho="'+esc(c.id)+'">'+(del?'Confirmar remoção':'Remover')+'</button>';
@@ -1116,7 +1116,7 @@
     h+='<label class="field"><span>Data</span><input id="tlData" type="date" value="'+ymd(today())+'"></label>';
     h+='<label class="field"><span>Título</span><input id="tlTitulo" maxlength="80" placeholder="Ex.: quitei o acordo"></label>';
     h+='<label class="field full"><span>Texto curto</span><input id="tlTexto" maxlength="280" placeholder="Uma frase basta"></label>';
-    if(FUND()) h+='<label class="field"><span>Foto (opcional)</span><input id="tlFoto" type="file" accept="image/*"></label>';
+    h+='<label class="field"><span>Foto (opcional)</span><input id="tlFoto" type="file" accept="image/*"></label>';
     h+='</div><div class="actions"><button type="button" class="main" data-act="tl-add">Adicionar momento</button></div></div>';
     if(!ev.length) return h+'<p class="empty">A linha começa no primeiro sábado. Check-in, marco ou um momento seu aparecem aqui.</p>';
     var ano='';

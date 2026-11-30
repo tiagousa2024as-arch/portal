@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/supabase";
 import { supabaseConfigured } from "@/lib/state-store";
-import { safePhotoName, writeLocalPhoto } from "@/lib/sonhos-store";
+import { writeLocalPhoto } from "@/lib/sonhos-store";
+import { caminhoFoto } from "@/lib/fotos";
+import { donoDaRequisicao } from "@/lib/perfil";
+import { estourou } from "@/lib/limite";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -20,10 +23,15 @@ async function enviarBucket(nome: string, bytes: Uint8Array) {
 }
 
 export async function POST(req: Request) {
+  const dono = donoDaRequisicao(req);
+  if (!dono) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (estourou("upload:" + dono, 30, 24 * 3600_000)) {
+    return NextResponse.json({ error: "Limite de fotos por hoje. Tente amanhã." }, { status: 429 });
+  }
   const form = await req.formData().catch(() => null);
   const arquivo = form?.get("file");
   const id = String(form?.get("id") ?? "");
-  const nome = safePhotoName(id);
+  const nome = caminhoFoto(dono, id);
   if (!nome || !(arquivo instanceof File)) {
     return NextResponse.json({ error: "Envie uma foto do sonho." }, { status: 400 });
   }
@@ -36,6 +44,7 @@ export async function POST(req: Request) {
   }
 
   if (!supabaseConfigured()) {
+    if (dono !== "tiago") return NextResponse.json({ error: "Fotos precisam do armazenamento do Supabase." }, { status: 503 });
     try {
       await writeLocalPhoto(nome, bytes);
       return NextResponse.json({ path: nome, storage: "file" });

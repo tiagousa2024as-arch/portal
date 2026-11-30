@@ -10,13 +10,17 @@ export function safePhotoName(id: string) {
 }
 
 export async function writeLocalPhoto(name: string, buf: Uint8Array) {
-  await fs.mkdir(dir, { recursive: true });
-  await fs.writeFile(path.join(dir, name), buf);
+  const destino = path.join(dir, name);
+  if (!destino.startsWith(dir + path.sep)) throw new Error("caminho inválido");
+  await fs.mkdir(path.dirname(destino), { recursive: true });
+  await fs.writeFile(destino, buf);
 }
 
 export async function readLocalPhoto(name: string) {
+  const origem = path.join(dir, name);
+  if (!origem.startsWith(dir + path.sep)) return null;
   try {
-    return await fs.readFile(path.join(dir, name));
+    return await fs.readFile(origem);
   } catch {
     return null;
   }
