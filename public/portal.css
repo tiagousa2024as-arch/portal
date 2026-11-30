@@ -87,7 +87,7 @@
   --green:var(--brand); --mint:var(--brand-soft); --line:var(--border);
   --amber:var(--lance); --amber-bg:var(--lance-soft); --red:var(--error); --blue:var(--reserve); --plum:var(--dream);
 
-  --font-display:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;
+  --font-display:"Bricolage Grotesque Variable","Bricolage Grotesque","Public Sans",system-ui,sans-serif;
   --font-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --text-display:2.25rem; --text-h1:1.75rem; --text-h2:1.125rem; --text-h3:1rem;
   --text-body:1rem; --text-small:.875rem; --text-caption:.75rem;
@@ -510,3 +510,12 @@ button.aviso[aria-pressed="true"]{background:#1F4D3A;color:#F4F1EA;border-color:
   .splash .fall,.splash .splash-word span,.splash .splash-line,.splash .mark-stones,.splash .splash-hint,.splash .splash-hint span{animation:none !important;opacity:1 !important;transform:none !important}
   .splash.is-leave{animation-name:splash-leave !important;animation-duration:500ms !important;animation-timing-function:ease !important;animation-fill-mode:forwards !important;animation-iteration-count:1 !important}
 }
+
+/* iPhone: campo com menos de 16px faz o Safari dar zoom ao focar */
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:max(16px,1em)}}
+/* altura real da tela no celular (barra do Safari incluída) */
+@supports (height:100dvh){.wrap{min-height:calc(100dvh - var(--nav-h))}}
+/* linha sem valor neste sábado: discreta, mas legível (contraste AA) */
+.li.is-zero .tag{background:var(--surface-sunken);color:var(--text-muted);box-shadow:inset 0 0 0 1px var(--border)}
+.li.is-zero .v{color:var(--text-muted)}
+.tw:focus-visible{outline:2px solid var(--brand);outline-offset:2px}

@@ -13,6 +13,7 @@ export async function middleware(req: NextRequest) {
     pathname === "/portal.js" ||
     pathname === "/sw.js" ||
     pathname === "/motion.js" ||
+    pathname === "/apple-touch-icon.png" ||
     pathname.startsWith("/icon");
   if (open) return NextResponse.next();
 

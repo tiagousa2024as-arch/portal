@@ -29,3 +29,11 @@ Feito:
 Pendências conhecidas (fases seguintes):
 - O rótulo "Lance CB650R" ainda está nas telas e no Lastro — vira nome configurável da meta no preset (fase 05).
 - `metas()` antigo segue no `portal.js` para o sábado do aluguel e como reserva; sai quando as telas migrarem (fase 06).
+
+## 2026-11-29 · Fase 03 — design e celular · COMPLETA (escopo ajustado)
+A base visual já era boa: tokens claro/escuro, barra inferior no celular, área segura do iPhone, toques de 44 px, guia `/design`. Esta fase fez o acabamento em vez de um design system novo:
+- Fontes hospedadas no próprio app (`@fontsource`): sem Google Fonts, mais rápido, funciona offline, sem rastreio.
+- iPhone: `apple-touch-icon.png` 180 px opaco, ícone maskable, manifest completo (id, escopo, idioma, descrição), cor da barra por tema claro/escuro, campos com 16 px no iOS (sem zoom ao focar), `100dvh`.
+- Acessibilidade (axe, WCAG 2.2 AA, 9 abas × claro/escuro, 390×844): estava com contraste baixo nas linhas zeradas do Sábado, campos sem rótulo e tabelas roláveis sem foco → **0 violações graves/críticas** e sem rolagem horizontal.
+
+Pendências: o guia `/design` ainda não mostra todos os componentes; "Olá, Tiago" e rótulos pessoais viram dados do usuário na fase 05.
