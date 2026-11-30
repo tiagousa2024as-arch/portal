@@ -18,3 +18,14 @@ Decisões:
 ## Founder decisions pending
 - Deixar o repositório `portal` privado no GitHub (os dados antigos continuam no histórico do git).
 - Rodar `npm run backup` antes de publicar a v2.
+
+## 2026-11-29 · Fase 02 — núcleo de domínio · COMPLETA
+Feito:
+- `lib/domain/`: `money.ts` (centavos inteiros, divisão por maior resto, conversão que guarda taxa e data, formatação por moeda), `calendario.ts` (sábado do aluguel com dia configurável, ciclo do mês), `cascata.ts` (motor genérico: passos em ordem + transbordo, plano incremental, explicação), `presets/brasileiro-eua-semanal.ts` (o plano do Tiago como preset), `alocacao.ts` (pesos-alvo, banda 15–35%), `progresso.ts` (fases e sequência).
+- Testes de paridade (`tests/golden/`): carregam `cycleOf/semana/fase/streaks/arcaAlloc` direto do `portal.js` e comparam com o domínio em milhares de casos aleatórios — iguais até 1 centavo; a soma de cada sábado é exatamente o que chegou.
+- `lib/insights/plano.ts` não tem mais cópia da cascata: delega ao domínio.
+- `portal.js` → `semana()` usa o domínio pela ponte `window.PGDomain` (`app/domain-bridge.tsx`); `semanaV1()` fica como reserva. Conferido no Chrome headless, 390×844: ponte carregada, valores certos, sem erros.
+
+Pendências conhecidas (fases seguintes):
+- O rótulo "Lance CB650R" ainda está nas telas e no Lastro — vira nome configurável da meta no preset (fase 05).
+- `metas()` antigo segue no `portal.js` para o sábado do aluguel e como reserva; sai quando as telas migrarem (fase 06).

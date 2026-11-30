@@ -117,7 +117,21 @@
     if(left>0){ if(t.cheia) out.arca+=left; else out.reserva+=left; }
     return out;
   }
-  function semana(d){ // alocação de um sábado de cascata
+  function semana(d){ // alocação de um sábado de cascata — os números vêm de lib/domain quando a ponte está carregada
+    var D=window.PGDomain;
+    if(D&&D.brasileiroEuaSemanal){
+      try{
+        var k0=ymd(d), p=D.brasileiroEuaSemanal.planoDoSabado(S,d,(view.rec!=null&&view.recKey===k0)?view.rec:null);
+        if(!p.aluguel){
+          var c0=cycleOf(d), m=p.metas, out0={};
+          ORDER.forEach(function(k){out0[k]=p.alloc[k]/100});
+          return {cyc:c0,t:{consorcio:m.consorcio/100,acordos:m.acordos/100,lance:m.lance/100,reserva:m.reserva/100,arca:m.arca/100,cheia:m.cheia},rec:p.recebido/100,alloc:out0,done:p.feito};
+        }
+      }catch(e){}
+    }
+    return semanaV1(d);
+  }
+  function semanaV1(d){ // cálculo antigo, mantido como reserva (tests/golden prova a paridade)
     var cyc=cycleOf(d), t=metas(cyc), key=ymd(d), before=0, mine=null;
     for(var i=0;i<cyc.sats.length;i++){
       var k=ymd(cyc.sats[i]), a=S.aportes[k];
