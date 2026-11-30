@@ -123,3 +123,10 @@
 .lp-check{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:var(--text-small);line-height:1.5}
 .lp-check input{width:22px;height:22px;min-height:22px;margin:1px 0 0;accent-color:var(--brand);flex:none}
 .lp-plan .lp-btn{margin-top:20px}
+
+/* Seções centralizadas: títulos, texto de apoio e blocos no meio da página */
+.lp-sec h2{text-align:center}
+.lp-quote p{margin-left:auto;margin-right:auto;text-align:center}
+.lp-plans{margin-left:auto;margin-right:auto}
+.lp-faq{margin-left:auto;margin-right:auto}
+.lp-steps li,.lp-card,.lp-plan{text-align:left}
