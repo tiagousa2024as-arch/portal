@@ -1399,6 +1399,7 @@
     h+=blocoUso();
     h+='<h2>Memória do Lastro</h2><p class="note">O que ele pode lembrar. Você vê, edita e apaga.</p><div class="actions"><button type="button" class="ghost" data-act="mem-abrir">Abrir a memória</button></div>';
     }
+    if(!FUND()) h+='<h2>Sua cascata</h2><div class="card"><p style="margin:0">Quer montar de novo contando a sua situação para a IA? Você confere tudo antes de salvar.</p><div class="actions"><button type="button" class="ghost" data-act="ob-abrir">Refazer com a IA</button></div></div>';
     h+=contaHtml();
     h+='<h2>Backup</h2><div class="card"><p style="margin:0">Seus dados ficam '+ondeDados()+'. Baixe uma cópia de vez em quando.</p><div class="actions"><button class="ghost" data-act="export">Baixar backup (.json)</button><button class="ghost" data-act="excel">Exportar Excel</button><label class="ghost" style="border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer">Restaurar backup<input type="file" id="impFile" accept="application/json" style="display:none"></label><a class="ghost" href="/api/logout" style="border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--ink);text-decoration:none">Sair</a></div></div>';
     return h;
