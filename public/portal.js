@@ -1489,7 +1489,7 @@
     }
     if(!FUND()) h+='<h2>Sua cascata</h2><div class="card"><p style="margin:0">Quer montar de novo contando a sua situação para a IA? Você confere tudo antes de salvar.</p><div class="actions"><button type="button" class="ghost" data-act="ob-abrir">Refazer com a IA</button></div></div>';
     h+=contaHtml();
-    h+='<h2>Backup</h2><div class="card"><p style="margin:0">Seus dados ficam '+ondeDados()+'. Baixe uma cópia de vez em quando.</p><div class="actions"><button class="ghost" data-act="export">Baixar backup (.json)</button><button class="ghost" data-act="excel">Exportar Excel</button><label class="ghost" style="border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer">Restaurar backup<input type="file" id="impFile" accept="application/json" style="display:none"></label><a class="ghost" href="/api/logout" style="border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--ink);text-decoration:none">Sair</a></div></div>';
+    if(FUND()) h+='<h2>Sua conta</h2><div class="card"><div class="actions"><a class="ghost" href="/api/logout" style="display:inline-flex;align-items:center;text-decoration:none">Sair</a></div></div>';
     return h;
   }
 
@@ -2230,7 +2230,7 @@
     if(FUND()) return '';
     var h='<h2>Sua conta</h2><div class="card">';
     h+='<p style="margin:0">'+(view.conta?esc(view.conta.nome||'')+' · '+esc(view.conta.email||'')+' · plano '+(view.conta.plano==='pro'?'Pro':'Grátis'):'Conta da Primeira Geração')+'</p>';
-    h+='<div class="actions"><a class="ghost" href="/api/logout" data-sair="1" style="display:inline-flex;align-items:center;text-decoration:none">Sair</a></div>';
+    h+='<div class="actions"><a class="ghost" href="/api/logout" data-sair="1" style="display:inline-flex;align-items:center;text-decoration:none">Sair</a><button type="button" class="ghost" data-act="export">Baixar meus dados</button></div>';
     h+='<h3 style="margin-top:16px">Apagar conta</h3><p class="note">Apaga a conta e todos os seus dados, sem volta. Para confirmar, digite APAGAR.</p>';
     h+='<div class="grid2"><label class="field"><span>Confirmação</span><input id="apagarConf" autocomplete="off" autocapitalize="characters"></label></div>';
     h+='<div class="actions"><button type="button" class="ghost" data-act="conta-apagar">Apagar minha conta</button></div>';
