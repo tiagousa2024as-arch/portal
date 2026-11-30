@@ -176,7 +176,7 @@
     var s=S.saldos,C=S.cfg, lanceOk=s.lance>=C.lanceMeta, resOk=C.reservaMeta>0&&s.reserva>=C.reservaMeta;
     if(C.aptoMeta>0&&s.apto>=C.aptoMeta) return ['Fase 3: Liberdade','Apartamento conquistado. ARCA é o motor.'];
     if(lanceOk&&resOk) return ['Fase 2: Crescimento','Hora de abastecer a caixinha Apartamento.'];
-    return ['Fase 1: Construção',lanceOk?'Lance completo. Enchendo a reserva.':'Construindo o lance e a reserva.'];
+    return ['Fase 1: Construção',FUND()?(lanceOk?'Lance completo. Enchendo a reserva.':'Construindo o lance e a reserva.'):(lanceOk?'Meta principal completa. Enchendo a reserva.':'Construindo a sua meta e a reserva.')];
   }
 
   /* ---------- finanças ---------- */
@@ -552,7 +552,7 @@
     return bloco(view.briefing.sabado,'')+bloco(view.briefing.mes, mesNota);
   }
   function pedirBriefing(){
-    if(S.tab!=='inicio'||view.mural||today().getDay()!==6) return;
+    if(!FUND()||S.tab!=='inicio'||view.mural||today().getDay()!==6) return;
     var dia=ymd(today());
     if(view.briefingDia===dia) return;
     view.briefingDia=dia;
@@ -570,7 +570,7 @@
     if(el) el.outerHTML=htmlInsights();
   }
   function pedirInsights(){
-    if(S.tab!=='inicio'||view.mural) return;
+    if(!FUND()||S.tab!=='inicio'||view.mural) return;
     var chave=chaveInsights();
     if(view.insights&&view.insightsChave===chave) return;
     var pedido=chave;
@@ -687,9 +687,8 @@
     var st=streaks(), f=fase(), prox=satOnOrAfter(today()), cyc=cycleOf(prox), M=marcos(), ok=M.filter(function(m){return m[1]}).length;
     var tipo=cyc.idx===0?'Aluguel':'Cascata '+cyc.idx;
     var h='<div class="home">'+sangueHtml()+'<h1>Olá'+(NOME()?', '+esc(NOME()):'')+'</h1><p class="sub">'+f[0]+' · '+esc(f[1])+'</p>';
-    if(!FUND()&&!S.cfg.onboarding) h+=onboardingHtml();
     if(FUND()){ h+=htmlBriefing(); h+=htmlComando(); }
-    h+=htmlInsights();
+    if(FUND()) h+=htmlInsights();
     h+=sabedoriaHtml();
     h+='<div class="grid3"><div class="stat hl"><span>Próximo sábado</span><b>'+fmtDate(prox)+'</b><span>'+tipo+'</span></div>';
     h+='<div class="stat"><span>Sequência</span>'+fig('hero-streak',st.atual,String(st.atual),'int')+'<span>melhor: '+st.melhor+'</span></div>';
@@ -709,8 +708,11 @@
     h+='<div class="grid2"><div class="stat"><span>ARCA investida</span><b class="num">'+money(arcaTotal())+'</b></div><div class="stat"><span>ARCA – a investir</span><b class="num">'+money(S.saldos.arcaInvestir)+'</b>'+(S.saldos.arcaInvestir>0?'<span>comprar na segunda ou terça</span>':'')+'</div></div>';
     h+=conferenciaAviso();
     h+='<div class="actions"><button type="button" class="ghost" data-go="caixinhas">Abrir caixinhas</button></div>';
-    h+='<h2>Marcos · '+ok+' de '+M.length+'</h2><div class="card"><div class="marcos">';
-    M.forEach(function(m){h+='<div class="'+(m[1]?'ok':'')+'"><span class="mark" aria-hidden="true"></span>'+esc(m[0])+'</div>'});
+    var faltam=M.length-ok;
+    h+='<h2>Marcos · '+ok+' conquistado'+(ok===1?'':'s')+'</h2><div class="card"><div class="marcos">';
+    M.forEach(function(m){ if(m[1]) h+='<div class="ok"><span class="mark" aria-hidden="true"></span>'+esc(m[0])+'</div>'; });
+    if(!ok) h+='<p class="note" style="grid-column:1/-1;margin:0">O primeiro marco aparece quando você chegar lá.</p>';
+    if(faltam>0) h+='<div class="marco-surpresa" style="grid-column:1/-1"><span class="caixa-surpresa" aria-hidden="true">?</span>'+faltam+' '+(faltam===1?'marco surpresa':'marcos surpresa')+' pela frente. Cada um se revela quando você chega nele.</div>';
     h+='</div></div>';
     h+='<button type="button" class="fab" data-act="desejo-open">Quero comprar…</button>';
     h+='<div class="fab-space"></div></div>';
@@ -850,6 +852,7 @@
     if(Array.isArray(saved.livros)) base.livros=saved.livros;
     if(Array.isArray(saved.caixinhasMov)) base.caixinhasMov=saved.caixinhasMov;
     if(Array.isArray(saved.outrasContas)) base.outrasContas=saved.outrasContas;
+    if(Array.isArray(saved.marcosVistos)) base.marcosVistos=saved.marcosVistos;
     if(saved.conferencia&&typeof saved.conferencia==='object'&&saved.conferencia.data) base.conferencia=saved.conferencia;
     if(base.cfg.esconderSabedoria==null) base.cfg.esconderSabedoria=false;
     if(saved.feitos&&typeof saved.feitos==='object'&&!Array.isArray(saved.feitos)) base.feitos=saved.feitos;
@@ -2133,20 +2136,6 @@
   function aplicarPerfil(){
     CAIXAS.forEach(function(c){ if(c.id==='lance'){ c.nome=META(); if(!FUND()) c.funcao='Sua meta principal. Guarde um valor por mês até chegar lá.'; } });
   }
-  function onboardingHtml(){
-    var C=S.cfg;
-    var h='<section class="card onboarding" aria-labelledby="ob-t"><h2 id="ob-t" style="margin-top:0">Vamos montar a sua cascata</h2>';
-    h+='<p class="sub">Leva um minuto. Dá para mudar tudo depois em Ajustes.</p><div class="grid2" style="margin-top:12px">';
-    var campos=[['nome','Seu nome','text',C.nome||''],['entrada','Quanto entra por mês (R$)','decimal',C.entrada?textoDinheiro(C.entrada):''],
-      ['consorcio','Contas fixas por mês (R$)','decimal',C.consorcio?textoDinheiro(C.consorcio):''],['metaNome','Qual é a sua meta principal?','text',C.metaNome||''],
-      ['lanceMeta','Quanto custa essa meta (R$)','decimal',C.lanceMeta?textoDinheiro(C.lanceMeta):''],['lanceMensal','Quanto guardar por mês para ela (R$)','decimal',C.lanceMensal?textoDinheiro(C.lanceMensal):''],
-      ['reservaMeta','Reserva de emergência desejada (R$)','decimal',C.reservaMeta?textoDinheiro(C.reservaMeta):'']];
-    campos.forEach(function(f){
-      h+='<label class="field"><span>'+f[1]+'</span><input id="ob-'+f[0]+'"'+(f[2]==='decimal'?' inputmode="decimal"':' maxlength="60"')+(f[0]==='metaNome'?' placeholder="Ex.: carro, casa, viagem"':'')+' value="'+esc(f[3])+'"></label>';
-    });
-    h+='</div><div class="actions"><button type="button" class="main" data-act="ob-salvar">Montar minha cascata</button><button type="button" class="ghost" data-act="ob-pular">Depois</button></div></section>';
-    return h;
-  }
   function contaHtml(){
     if(FUND()) return '';
     var h='<h2>Sua conta</h2><div class="card">';
@@ -2159,6 +2148,100 @@
     h+='</div>';
     if(!view.contaPediu){ view.contaPediu=true; fetch('/api/conta').then(function(r){return r.ok?r.json():null}).then(function(j){ if(j&&j.conta){ view.conta=j.conta; if(S.tab==='ajustes') render(); } }).catch(function(){}); }
     return h;
+  }
+  /* ---------- pop-up: primeira configuração (com IA) e festa dos marcos ---------- */
+  var modalEl=null;
+  function modal(html, rotulo){
+    if(!modalEl){ modalEl=document.createElement('div'); modalEl.id='pg-modal'; document.body.appendChild(modalEl); }
+    if(!html){ modalEl.innerHTML=''; modalEl.className=''; document.documentElement.classList.remove('modal-aberto'); return; }
+    var primeira=!modalEl.innerHTML;
+    modalEl.className='on';
+    modalEl.innerHTML='<div class="pg-modal-fundo"></div><div class="pg-modal-caixa" role="dialog" aria-modal="true" aria-label="'+esc(rotulo||'')+'">'+html+'</div>';
+    document.documentElement.classList.add('modal-aberto');
+    if(primeira){ var f=modalEl.querySelector('textarea,input,button'); if(f) setTimeout(function(){ try{f.focus()}catch(e){} },50); }
+  }
+  function precisaOnboarding(){ return loaded && !FUND() && !S.cfg.onboarding; }
+  function obModal(){
+    var o=view.ob||(view.ob={passo:1,texto:'',carregando:false,erro:'',bruto:null,resumo:'',cambio:num(S.cfg.cambio)||5});
+    var h='<p class="pg-modal-passo">Passo '+o.passo+' de 2</p>';
+    if(o.passo===1){
+      h+='<h2>Vamos montar a sua cascata</h2><p class="sub">Conte do seu jeito. A IA lê e preenche tudo; você confere antes de salvar.</p>';
+      h+='<label class="field" style="margin-top:14px"><span>Sua vida financeira, em poucas frases</span><textarea id="ob-texto" rows="6" maxlength="1500" placeholder="Ex.: Me chamo Ana, moro nos EUA e ganho 150 dólares por dia, 5 dias por semana. Pago 900 de aluguel e 100 de celular por mês. Tenho um acordo de 300 reais por mês, faltam 10 parcelas. Meu sonho é um carro de 40 mil reais.">'+esc(o.texto)+'</textarea></label>';
+      if(o.erro) h+='<p class="alert red" role="alert">'+esc(o.erro)+'</p>';
+      h+='<div class="actions"><button type="button" class="main" data-act="ob-ia"'+(o.carregando?' disabled aria-busy="true"':'')+'>'+(o.carregando?'Lendo o seu perfil…':'Montar com IA')+'</button><button type="button" class="ghost" data-act="ob-manual">Prefiro preencher</button></div>';
+      h+='<p class="note">Não peça nem mande senhas ou números de conta. A IA só organiza o que você contar; as contas da cascata são feitas pelo app.</p>';
+      h+='<div class="actions"><button type="button" class="mini" data-act="ob-pular">Fazer depois</button></div>';
+      return h;
+    }
+    var P=o.plano||{nome:NOME(),entrada:0,consorcio:0,metaNome:'',lanceMeta:0,lanceMensal:0,reservaMeta:0,acordos:[],moedaRenda:'BRL',observacoes:[]};
+    h+='<h2>Confira a sua cascata</h2>';
+    if(o.resumo) h+='<p class="ob-resumo">'+esc(o.resumo)+'</p>';
+    if(P.moedaRenda&&P.moedaRenda!=='BRL') h+='<label class="field"><span>Cotação que você usa (1 '+(P.moedaRenda==='USD'?'dólar':'euro')+' = R$)</span><input id="ob-cambio" inputmode="decimal" value="'+esc(textoDinheiro(o.cambio))+'"></label>';
+    h+='<div class="grid2" style="margin-top:8px">';
+    [['nome','Seu nome','text',P.nome],['entrada','Renda por mês (R$)','decimal',P.entrada],['consorcio','Contas fixas por mês (R$)','decimal',P.consorcio],['metaNome','Sua meta principal','text',P.metaNome==='Meta principal'?'':P.metaNome],['lanceMeta','Quanto custa a meta (R$)','decimal',P.lanceMeta],['lanceMensal','Guardar por mês para a meta (R$)','decimal',P.lanceMensal],['reservaMeta','Reserva de emergência (R$)','decimal',P.reservaMeta]].forEach(function(f){
+      h+='<label class="field"><span>'+f[1]+'</span><input id="ob-'+f[0]+'"'+(f[2]==='decimal'?' inputmode="decimal"':' maxlength="60"')+' value="'+esc(f[2]==='decimal'?(f[3]?textoDinheiro(f[3]):''):(f[3]||''))+'"></label>';
+    });
+    h+='</div>';
+    h+='<h3 style="margin-top:14px">Dívidas e acordos</h3><div id="ob-dividas">';
+    (o.dividas||P.acordos).forEach(function(a,i){
+      h+='<div class="ob-div"><input aria-label="Nome da dívida" data-obdiv="'+i+'" data-f="nome" value="'+esc(a.nome)+'"><input aria-label="Parcela por mês (R$)" inputmode="decimal" data-obdiv="'+i+'" data-f="valor" value="'+esc(textoDinheiro(a.valor))+'"><input aria-label="Parcelas que faltam" inputmode="numeric" data-obdiv="'+i+'" data-f="n" value="'+esc(String(a.n))+'"><button type="button" class="mini" data-act="ob-div-del" data-i="'+i+'" aria-label="Remover dívida">×</button></div>';
+    });
+    h+='</div><div class="actions"><button type="button" class="ghost" data-act="ob-div-add">Adicionar dívida</button></div>';
+    h+='<h3 style="margin-top:14px">Sua cascata por mês</h3><div id="ob-prev" aria-live="polite">'+obPreviewHtml()+'</div>';
+    if(P.observacoes&&P.observacoes.length) h+='<ul class="ob-obs">'+P.observacoes.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+    h+='<div class="actions"><button type="button" class="main" data-act="ob-salvar">Montar minha cascata</button><button type="button" class="ghost" data-act="ob-voltar">Voltar</button></div>';
+    return h;
+  }
+  function obLer(){
+    var g=function(id){var el=document.getElementById('ob-'+id); return el?String(el.value).trim():null};
+    var o=view.ob||{}, P=o.plano||{};
+    var v=function(id,def){var x=g(id); return x===null?def:(x===''?0:Math.max(0,num(x)))};
+    return {nome:(g('nome')!==null?g('nome'):P.nome||'').slice(0,60), entrada:v('entrada',P.entrada||0), consorcio:v('consorcio',P.consorcio||0),
+      metaNome:(g('metaNome')!==null?g('metaNome'):P.metaNome||'').slice(0,60), lanceMeta:v('lanceMeta',P.lanceMeta||0), lanceMensal:v('lanceMensal',P.lanceMensal||0),
+      reservaMeta:v('reservaMeta',P.reservaMeta||0), acordos:(o.dividas||P.acordos||[]).filter(function(a){return num(a.valor)>0})};
+  }
+  function obPreviewHtml(){
+    var x=obLer(), bak=S, t;
+    S=JSON.parse(JSON.stringify(bak)); S.cfg.entrada=x.entrada; S.cfg.consorcio=x.consorcio; S.cfg.lanceMeta=x.lanceMeta; S.cfg.lanceMensal=x.lanceMensal; S.cfg.reservaMeta=x.reservaMeta; S.acordos=x.acordos; S.aportes={};
+    try{ var cyc=cycleOf(satOnOrAfter(today())); if(cyc.idx===0&&cyc.sats[0]) cyc=cycleOf(cyc.sats[0]); t=metas(cyc); }catch(e){ t=null; } finally { S=bak; }
+    if(!t||!(x.entrada>0)) return '<p class="note">Digite a sua renda para ver a cascata.</p>';
+    var L=[['Contas fixas',t.consorcio,'var(--muted)'],['Dívidas',t.acordos,'var(--amber)'],[x.metaNome||'Meta principal',t.lance,'var(--plum)'],['Reserva',t.reserva,'var(--blue)'],['Investimentos',t.arca,'var(--green)']];
+    var tot=x.entrada||1, h='<div class="ob-barras">';
+    L.forEach(function(l){ var pc=Math.max(0,Math.min(100,l[1]/tot*100)); h+='<div class="ob-barra"><span>'+esc(l[0])+'</span><i style="--c:'+l[2]+';--w:'+pc.toFixed(1)+'%"></i><b class="num">'+money(l[1])+'</b></div>'; });
+    var falta=x.entrada-(t.consorcio+t.acordos+t.lance+t.reserva+t.arca);
+    if(falta<-0.5) h+='<p class="alert">As contas passam da renda em '+money(-falta)+' por mês. A cascata paga primeiro as contas e as dívidas.</p>';
+    return h+'</div>';
+  }
+  function obRecalcular(){
+    var o=view.ob; if(!o||!o.bruto||!window.PGDomain||!window.PGDomain.perfilInicial) return;
+    o.plano=window.PGDomain.perfilInicial.planoDoPerfil(o.bruto,o.cambio);
+    o.dividas=o.plano.acordos.map(function(a){return {nome:a.nome,valor:a.valor,inicio:a.inicio,n:a.n}});
+  }
+  var FESTA_CORES=['#1F4D3A','#E2B04A','#5B8DB8','#B85B8D','#7FB77E','#F4F1EA'];
+  function festaHtml(titulo, texto){
+    var c='<div class="confete" aria-hidden="true">';
+    for(var i=0;i<42;i++) c+='<i style="--x:'+(Math.random()*100).toFixed(1)+'%;--d:'+(Math.random()*0.8).toFixed(2)+'s;--r:'+Math.floor(Math.random()*360)+'deg;--c:'+FESTA_CORES[i%FESTA_CORES.length]+'"></i>';
+    c+='</div>';
+    return c+'<div class="festa"><p class="festa-selo" aria-hidden="true">🎉</p><h2>Parabéns!</h2><p class="festa-titulo">'+esc(titulo)+'</p><p class="sub">'+esc(texto)+'</p><div class="actions" style="justify-content:center"><button type="button" class="main" data-act="festa-ok">Continuar</button></div></div>';
+  }
+  var FRASES_MARCO=['Mais uma pedra na sua fundação.','Disciplina vira patrimônio. Continue.','A primeira geração está sendo construída por você.','Isso não foi sorte. Foi constância.'];
+  function checarMarcos(){
+    if(!loaded) return;
+    var feitos=marcos().filter(function(m){return m[1]}).map(function(m){return m[0]});
+    if(!Array.isArray(S.marcosVistos)){ S.marcosVistos=feitos.slice(); save(); return; }
+    var novos=feitos.filter(function(n){return S.marcosVistos.indexOf(n)<0});
+    if(!novos.length) return;
+    S.marcosVistos=S.marcosVistos.concat(novos); save();
+    view.festas=(view.festas||[]).concat(novos.map(function(n){return {titulo:n, texto:FRASES_MARCO[Math.floor(Math.random()*FRASES_MARCO.length)]}}));
+  }
+  // Só redesenha o pop-up quando muda de tipo ou quando uma ação pede (forcar): não perde o que a pessoa digitou.
+  function atualizarModal(forcar){
+    var tipo=precisaOnboarding()?'ob':(view.festas&&view.festas.length?'festa':null);
+    if(tipo===view.modalTipo&&!forcar) return;
+    view.modalTipo=tipo;
+    if(tipo==='ob'){ modal(obModal(),'Montar a sua cascata'); return; }
+    if(tipo==='festa'){ var f=view.festas[0]; modal(festaHtml(f.titulo,f.texto),'Parabéns'); return; }
+    modal(null);
   }
   function render(){
     applyTheme();
@@ -2175,6 +2258,8 @@
     motion.escolha=false;
     pedirInsights();
     pedirBriefing();
+    checarMarcos();
+    atualizarModal();
   }
 
   /* ---------- salvar ---------- */
@@ -2195,6 +2280,13 @@
   /* ---------- eventos ---------- */
   document.addEventListener('input',function(e){
     var t=e.target;
+    if(t.closest&&t.closest('#pg-modal')){
+      if(t.dataset&&t.dataset.obdiv!=null){ var od=view.ob; od.dividas=od.dividas||[]; var a=od.dividas[+t.dataset.obdiv]; if(a){ a[t.dataset.f]=t.dataset.f==='nome'?t.value:num(t.value); } }
+      if(t.id==='ob-texto'&&view.ob) view.ob.texto=t.value;
+      if(t.id==='ob-cambio'&&view.ob){ var cv=num(t.value); if(cv>0){ view.ob.cambio=cv; var keep=obLer(); obRecalcular(); if(view.ob.plano){ view.ob.plano.nome=keep.nome; view.ob.plano.metaNome=keep.metaNome||view.ob.plano.metaNome; ['entrada','consorcio','lanceMeta','reservaMeta'].forEach(function(k){ var el=document.getElementById('ob-'+k); if(el) el.value=view.ob.plano[k]?textoDinheiro(view.ob.plano[k]):''; }); } } }
+      var pv=document.getElementById('ob-prev'); if(pv) pv.innerHTML=obPreviewHtml();
+      return;
+    }
     if(t.dataset&&t.dataset.ciF){ciDraft[t.dataset.ciF]=t.value}
     if(t.id==='aiQ'){view.aiQ=t.value}
     if(t.id==='cmdQ'){view.cmdTexto=t.value;return}
@@ -2622,12 +2714,30 @@
     if(d.act==='addmov'){var val=num(document.getElementById('mVal').value); if(!(val>0)){flash('Digite um valor');return}
       S.movs.push({id:'m'+(S.seq++),neg:document.getElementById('mNeg').value,tipo:view.movTipo,valor:val,data:document.getElementById('mData').value||ymd(today()),nota:document.getElementById('mNota').value.trim()});commit();flash('Registrado');return}
     if(d.act==='addneg'){var nm=document.getElementById('novoNeg').value.trim(); if(nm&&S.negocios.indexOf(nm)<0){S.negocios.push(nm);commit()}return}
+    if(d.act==='ob-ia'){
+      var tx=document.getElementById('ob-texto'); var o=view.ob; o.texto=tx?tx.value:''; o.erro='';
+      if(String(o.texto).trim().length<10){ o.erro='Conte um pouco mais (pelo menos uma frase).'; atualizarModal(true); return; }
+      o.carregando=true; atualizarModal(true);
+      fetch('/api/perfil',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto:o.texto})})
+        .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
+        .then(function(x){ o.carregando=false; if(!x.ok){ o.erro=(x.j&&x.j.error)||'Não deu para ler agora.'; atualizarModal(true); return; }
+          o.bruto=x.j.perfil; o.resumo=x.j.perfil.resumo||''; obRecalcular(); o.passo=2; modalEl.innerHTML=''; atualizarModal(true); })
+        .catch(function(){ o.carregando=false; o.erro='Sem conexão. Tente de novo ou preencha à mão.'; atualizarModal(true); });
+      return}
+    if(d.act==='ob-manual'){ var o2=view.ob; var tx2=document.getElementById('ob-texto'); if(tx2) o2.texto=tx2.value; o2.passo=2; o2.plano=null; o2.dividas=[]; modalEl.innerHTML=''; atualizarModal(true); return}
+    if(d.act==='ob-voltar'){ view.ob.passo=1; modalEl.innerHTML=''; atualizarModal(true); return}
+    if(d.act==='ob-div-add'){ var o3=view.ob; o3.dividas=(o3.dividas||(o3.plano?o3.plano.acordos.slice():[])); o3.plano=Object.assign({},o3.plano||{},obLer()); o3.dividas.push({nome:'Dívida '+(o3.dividas.length+1),valor:0,inicio:ymd(today()).slice(0,7),n:12}); atualizarModal(true); return}
+    if(d.act==='ob-div-del'){ var o4=view.ob; o4.plano=Object.assign({},o4.plano||{},obLer()); (o4.dividas||[]).splice(+d.i,1); atualizarModal(true); return}
+    if(d.act==='festa-ok'){ (view.festas||[]).shift(); view.modalTipo=null; modal(null); atualizarModal(true); return}
     if(d.act==='ob-salvar'){
-      var g=function(id){var el=document.getElementById('ob-'+id); return el?String(el.value).trim():''};
-      S.cfg.nome=g('nome').slice(0,60); S.cfg.metaNome=g('metaNome').slice(0,60);
-      ['entrada','consorcio','lanceMeta','lanceMensal','reservaMeta'].forEach(function(k){ var v=g(k); S.cfg[k]=v===''?0:Math.max(0,num(v)); });
-      S.cfg.onboarding=true; aplicarPerfil(); commit(); flash('Cascata montada. Abra o Sábado quando receber.'); return}
-    if(d.act==='ob-pular'){S.cfg.onboarding=true; commit(); return}
+      var x=obLer();
+      S.cfg.nome=x.nome; S.cfg.metaNome=x.metaNome; S.cfg.entrada=x.entrada; S.cfg.consorcio=x.consorcio; S.cfg.lanceMeta=x.lanceMeta; S.cfg.lanceMensal=x.lanceMensal; S.cfg.reservaMeta=x.reservaMeta;
+      if(view.ob&&view.ob.plano&&view.ob.plano.moedaRenda!=='BRL') S.cfg.cambio=view.ob.cambio;
+      if(x.acordos.length) S.acordos=x.acordos.map(function(a){return {nome:String(a.nome||'Dívida').slice(0,40),valor:num(a.valor),inicio:a.inicio||ymd(today()).slice(0,7),n:Math.max(1,Math.round(num(a.n)||1))}});
+      S.cfg.onboarding=true; aplicarPerfil(); view.ob=null; view.modalTipo=null; modal(null);
+      view.festas=(view.festas||[]).concat([{titulo:'Sua cascata está pronta', texto:'A fundação começou. Quando receber, abra o Sábado e siga a ordem.'}]);
+      commit(); return}
+    if(d.act==='ob-pular'){S.cfg.onboarding=true; view.ob=null; view.modalTipo=null; modal(null); commit(); return}
     if(d.act==='conta-apagar'){
       var conf=document.getElementById('apagarConf'), fd2=new FormData(); fd2.append('confirmar', conf?conf.value:'');
       fetch('/api/conta/apagar',{method:'POST',body:fd2}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})

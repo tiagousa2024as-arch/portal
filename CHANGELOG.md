@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0 — 2026-11-29
+- **Primeira configuração em pop-up** antes de entrar no app: a pessoa conta a vida financeira com as próprias palavras, a IA lê e preenche (renda, moeda, contas, dívidas, meta), o app calcula a cascata e mostra a prévia ao vivo; tudo editável antes de salvar.
+- **Marcos surpresa:** só aparecem quando conquistados, com tela de Parabéns e confete (sem animação para quem prefere movimento reduzido).
+- Insights do fundador ficam fora das contas de clientes até serem adaptados.
+
 ## 2.0.0 — 2026-11-29
 - **Contas de clientes:** cadastro com e-mail e senha (scrypt), dados separados por pessoa, primeira configuração da cascata, exportar e apagar conta.
 - **Página de vendas** em `/` com simulador da cascata, planos e lista de espera; portal em `/app`.

@@ -37,6 +37,7 @@ export function carregarLegado(S: unknown, hoje?: Date): Legado {
     ...["pad", "ymd", "parse", "addDays", "satOnOrBefore", "diasAte5", "isRent", "cycleOf", "acordosNo", "metas", "waterfall", "semanaV1", "fase", "streaks", "arcaTotal", "arcaAlloc"].map(funcao),
     "return {semana:semanaV1, cycleOf:cycleOf, fase:fase, streaks:streaks, arcaAlloc:arcaAlloc};",
   ].join("\n");
-  const hojeFn = "function today(){var t=" + (hoje ? "new Date(" + hoje.getTime() + ")" : "new Date()") + ";return new Date(t.getFullYear(),t.getMonth(),t.getDate())}";
+  const stubs = "function FUND(){return true} function META(){return \"Meta\"}\n";
+  const hojeFn = stubs + "function today(){var t=" + (hoje ? "new Date(" + hoje.getTime() + ")" : "new Date()") + ";return new Date(t.getFullYear(),t.getMonth(),t.getDate())}";
   return new Function("S", hojeFn + "\n" + corpo)(S) as Legado;
 }
