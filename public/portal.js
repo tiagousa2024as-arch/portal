@@ -176,7 +176,7 @@
     var s=S.saldos,C=S.cfg, lanceOk=s.lance>=C.lanceMeta, resOk=C.reservaMeta>0&&s.reserva>=C.reservaMeta;
     if(C.aptoMeta>0&&s.apto>=C.aptoMeta) return ['Fase 3: Liberdade','Apartamento conquistado. ARCA é o motor.'];
     if(lanceOk&&resOk) return ['Fase 2: Crescimento','Hora de abastecer a caixinha Apartamento.'];
-    return ['Fase 1: Construção',FUND()?(lanceOk?'Lance completo. Enchendo a reserva.':'Construindo o lance e a reserva.'):(lanceOk?'Meta principal completa. Enchendo a reserva.':'Construindo a sua meta e a reserva.')];
+    return ['Fase 1: Construção',FUND()?(lanceOk?'Lance completo. Enchendo a reserva.':'Construindo o lance e a reserva.'):(!(C.lanceMeta>0)?'Comece montando a sua cascata.':(lanceOk?META()+': meta completa. Enchendo a reserva.':'Construindo '+META()+' e a reserva.'))];
   }
 
   /* ---------- finanças ---------- */
@@ -688,6 +688,7 @@
     var tipo=cyc.idx===0?'Aluguel':'Cascata '+cyc.idx;
     var h='<div class="home">'+sangueHtml()+'<h1>Olá'+(NOME()?', '+esc(NOME()):'')+'</h1><p class="sub">'+f[0]+' · '+esc(f[1])+'</p>';
     if(FUND()){ h+=htmlBriefing(); h+=htmlComando(); }
+    if(!FUND()&&!(num(S.cfg.entrada)>0)) h+='<section class="card lembrete" style="margin-top:16px"><h2>Monte a sua cascata</h2><p class="sub">Conte a sua vida financeira em poucas frases. A IA preenche, você confere e a cascata fica pronta.</p><div class="actions"><button type="button" class="main" data-act="ob-abrir">Montar minha cascata</button></div></section>';
     if(FUND()) h+=htmlInsights();
     h+=sabedoriaHtml();
     h+='<div class="grid3"><div class="stat hl"><span>Próximo sábado</span><b>'+fmtDate(prox)+'</b><span>'+tipo+'</span></div>';
@@ -2737,6 +2738,7 @@
       S.cfg.onboarding=true; aplicarPerfil(); view.ob=null; view.modalTipo=null; modal(null);
       view.festas=(view.festas||[]).concat([{titulo:'Sua cascata está pronta', texto:'A fundação começou. Quando receber, abra o Sábado e siga a ordem.'}]);
       commit(); return}
+    if(d.act==='ob-abrir'){ S.cfg.onboarding=false; view.ob=null; view.modalTipo=null; render(); return}
     if(d.act==='ob-pular'){S.cfg.onboarding=true; view.ob=null; view.modalTipo=null; modal(null); commit(); return}
     if(d.act==='conta-apagar'){
       var conf=document.getElementById('apagarConf'), fd2=new FormData(); fd2.append('confirmar', conf?conf.value:'');
