@@ -34,7 +34,7 @@ export function carregarLegado(S: unknown, hoje?: Date): Legado {
     linha("var num=function"),
     "var view={};",
     linha("var ORDER="),
-    ...["pad", "ymd", "parse", "addDays", "satOnOrBefore", "diasAte5", "isRent", "cycleOf", "acordosNo", "metas", "waterfall", "semanaV1", "fase", "streaks", "arcaTotal", "arcaAlloc"].map(funcao),
+    ...["pad", "ymd", "parse", "addDays", "DIA", "satOnOrBefore", "diasAte5", "isRent", "cycleOf", "acordosNo", "metas", "waterfall", "semanaV1", "fase", "streaks", "arcaTotal", "arcaAlloc"].map(funcao),
     "return {semana:semanaV1, cycleOf:cycleOf, fase:fase, streaks:streaks, arcaAlloc:arcaAlloc};",
   ].join("\n");
   const stubs = "function FUND(){return true} function META(){return \"Meta\"}\n";

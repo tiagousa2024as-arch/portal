@@ -660,3 +660,6 @@ button[aria-disabled="true"]{opacity:.55}
 .cx-list>.gaveta,.cx-list>.gaveta:first-child{margin-top:0}
 .home>.gaveta{margin-top:0}
 .cx-list{gap:10px}
+button.link{border:0;background:none;padding:0;min-height:0;color:var(--brand);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.dia-chips{flex-wrap:wrap;gap:8px;margin-top:8px}
+.dia-chips button[aria-pressed="true"],.chips button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}

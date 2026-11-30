@@ -72,8 +72,27 @@
   function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+(p[2]||1))}
   function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x}
   function today(){var t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())}
-  function satOnOrAfter(d){return addDays(d,(6-d.getDay()+7)%7)}
-  function satOnOrBefore(d){return addDays(d,-((d.getDay()+1)%7))}
+  /* dia do check-in: a pessoa escolhe (0=domingo … 6=sábado) ou o app aprende sozinho */
+  var DIAS_N=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+  var FEM={o:'a',este:'esta',neste:'nesta',deste:'desta',no:'na',do:'da',ao:'à',próximo:'próxima',um:'uma',cada:'cada',todo:'toda',seu:'sua',dois:'duas',nos:'nas',aos:'às',os:'as',de:'de'};
+  function DIA(){ var c=S&&S.cfg&&S.cfg.diaCheckin; if(c===''||c==null||c==='auto'){ var a=S&&S.cfg&&S.cfg.diaAuto; return (a==null||isNaN(+a))?6:+a } return isNaN(+c)?6:((+c%7)+7)%7 }
+  function diaPerto(k){ var d=parse(k), dif=(DIA()-d.getDay()+7)%7; return ymd(addDays(d, dif<=3?dif:dif-7)) }
+  function moverSemanas(antigo){ /* troca de dia: cada semana vai para o novo dia mais perto, sem perder nada */
+    if(antigo===DIA()) return;
+    ['checkins','aportes','passos','bandaFora'].forEach(function(campo){ var o=S[campo]; if(!o||typeof o!=='object') return; var n={};
+      Object.keys(o).forEach(function(k){ if(/^\d{4}-\d{2}-\d{2}$/.test(k)) n[diaPerto(k)]=o[k]; else n[k]=o[k]; }); S[campo]=n; });
+  }
+  function aprenderDia(){ /* modo automático: o app adota o dia em que a pessoa realmente faz o check-in */
+    var c=S.cfg.diaCheckin; if(!(c===''||c==null||c==='auto')) return false;
+    var u=Array.isArray(S.diasUso)?S.diasUso:[], top=-1, max=0, atual=DIA();
+    u.forEach(function(v,i){ v=+v||0; if(v>max){max=v;top=i} });
+    if(top<0||top===atual||max<3||max<=(+u[atual]||0)+1) return false;
+    var antes=atual; S.cfg.diaAuto=top; moverSemanas(antes); return true;
+  }
+  function sab(pref,cap,pl){ var d=DIA(), f=d>=1&&d<=5, n=DIAS_N[d]+(pl?'s':''), pr=pref?(f?(FEM[pref.toLowerCase()]||pref):pref.toLowerCase()):''; var t=(pr?pr+' ':'')+n; return cap?t.charAt(0).toUpperCase()+t.slice(1):t }
+  function ga(m,f){var d=DIA();return d>=1&&d<=5?f:m}
+  function satOnOrAfter(d){return addDays(d,(DIA()-d.getDay()+7)%7)}
+  function satOnOrBefore(d){return addDays(d,-((d.getDay()-DIA()+7)%7))}
   function fmtDate(d){return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
   function fmtLong(d){return d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}
   function diasAte5(d){
@@ -165,7 +184,7 @@
   function arcaTotal(){var s=S.saldos;return s.A+s.R+s.C+s.I}
   function marcos(){
     var st=streaks(), s=S.saldos, C=S.cfg;
-    return [['1º check-in',st.total>=1],['4 sábados seguidos',st.melhor>=4],['12 sábados seguidos',st.melhor>=12],['26 sábados seguidos',st.melhor>=26],['52 sábados seguidos',st.melhor>=52],
+    return [['1º check-in',st.total>=1],['4 semanas seguidas',st.melhor>=4],['12 semanas seguidas',st.melhor>=12],['26 semanas seguidas',st.melhor>=26],['52 semanas seguidas',st.melhor>=52],
       ['R$ 1.000 na Reserva',s.reserva>=1000],['R$ 5.000 na Reserva',s.reserva>=5000],['R$ 10.000 no Lance',s.lance>=10000],['Lance completo',s.lance>=C.lanceMeta],
       ['1º dividendo',s.dividendos>0],['R$ 10.000 na ARCA',arcaTotal()>=10000],['R$ 50.000 na ARCA',arcaTotal()>=50000],
       ['R$ 10.000 no Apartamento',s.apto>=10000],['R$ 100.000 de patrimônio',patrimonio()>=100000],['Reserva cheia',C.reservaMeta>0&&s.reserva>=C.reservaMeta],
@@ -495,7 +514,7 @@
     return h;
   }
   function muralCheio(){
-    var h='<h1>Mural dos sonhos</h1><p class="sub">O que você está construindo, um sábado de cada vez.</p>';
+    var h='<h1>Mural dos sonhos</h1><p class="sub">O que você está construindo, '+sab('um',0,0)+' de cada vez.</p>';
     h+=sonhosQtde();
     h+='<div class="actions"><button type="button" class="ghost" data-act="mural-fechar">Voltar ao início</button></div>';
     h+='<div class="sonhos-grid '+sonhosClasse()+'">';
@@ -534,11 +553,11 @@
     var h='<section id="insights" class="insights" aria-label="O que importa agora"><h2>O que importa agora</h2>';
     var chave=chaveInsights();
     if(view.insightsErro&&view.insightsChave===chave){
-      h+='<p class="sub">Não deu para olhar agora. O sábado continua aqui embaixo.</p></section>';
+      h+='<p class="sub">Não deu para olhar agora. '+sab('O',1,0)+' continua aqui embaixo.</p></section>';
       return h;
     }
     if(!view.insights||view.insightsChave!==chave){
-      h+='<p class="sub">Olhando o sábado, as contas e o ritmo.</p></section>';
+      h+='<p class="sub">Olhando '+sab('o',0,0)+', as contas e o ritmo.</p></section>';
       return h;
     }
     if(!view.insights.length){ h+='<p class="sub">Nada pedindo atenção agora.</p></section>'; return h }
@@ -557,10 +576,10 @@
     return h+'</section>';
   }
   function htmlBriefing(){
-    if(today().getDay()!==6||!view.briefing) return '';
+    if(today().getDay()!==DIA()||!view.briefing) return '';
     function bloco(b, extra){
       if(!b) return '';
-      var h='<section class="briefing" aria-label="'+esc(b.titulo||'Seu sábado')+'"><h2>'+esc(b.titulo||'Seu sábado')+'</h2>';
+      var h='<section class="briefing" aria-label="'+esc(b.titulo||''+sab('Seu',1,0)+'')+'"><h2>'+esc(b.titulo||''+sab('Seu',1,0)+'')+'</h2>';
       (b.linhas||[]).forEach(function(l){ h+='<p>'+esc(l)+'</p>' });
       if(b.frases) h+='<p class="briefing-voz">'+esc(b.frases)+'</p>';
       if(extra) h+=extra;
@@ -570,7 +589,7 @@
     return bloco(view.briefing.sabado,'')+bloco(view.briefing.mes, mesNota);
   }
   function pedirBriefing(){
-    if(!FUND()||S.tab!=='inicio'||view.mural||today().getDay()!==6) return;
+    if(!FUND()||S.tab!=='inicio'||view.mural||today().getDay()!==DIA()) return;
     var dia=ymd(today());
     if(view.briefingDia===dia) return;
     view.briefingDia=dia;
@@ -579,7 +598,7 @@
       .then(function(j){
         if(!j||!j.ok) return;
         view.briefing={sabado:j.sabado||null, mes:j.mes||null};
-        if(S.tab==='inicio'&&!view.mural&&today().getDay()===6) render();
+        if(S.tab==='inicio'&&!view.mural&&today().getDay()===DIA()) render();
       })
       .catch(function(){});
   }
@@ -717,19 +736,19 @@
     var raios=''; for(var i=0;i<8;i++) raios+='<line x1="50" y1="50" x2="'+(50+38*Math.cos(i*Math.PI/4)).toFixed(1)+'" y2="'+(50+38*Math.sin(i*Math.PI/4)).toFixed(1)+'"/>';
     var h='<section class="card volante" aria-labelledby="vol-t"><div class="volante-roda'+(dur?' gira':'')+'" style="--dur:'+dur+'s" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="aro"/><circle cx="50" cy="50" r="38" class="aro2"/>'+raios+'<circle cx="50" cy="50" r="9" class="eixo"/></svg></div>';
     h+='<div><h2 id="vol-t">Seu Volante · '+v.seq+' giro'+(v.seq===1?'':'s')+' seguido'+(v.seq===1?'':'s')+'</h2>';
-    h+='<p class="sub">'+(v.seq===0?'Um sábado completo (dividir o dinheiro e fazer o check-in) dá o primeiro giro.':v.seq<4?'Está ganhando impulso. Cada giro fica mais leve que o anterior.':'Volante embalado. O patrimônio cresce quase sozinho com a constância.')+'</p>';
+    h+='<p class="sub">'+(v.seq===0?''+sab('Um',1,0)+' '+ga('completo','completa')+' (dividir o dinheiro e fazer o check-in) dá o primeiro giro.':v.seq<4?'Está ganhando impulso. Cada giro fica mais leve que o anterior.':'Volante embalado. O patrimônio cresce quase sozinho com a constância.')+'</p>';
     h+='<ul class="volante-semana"><li class="'+(v.dividiu?'ok':'')+'">'+(v.dividiu?'✓':'○')+' '+(v.aluguel?'Semana do aluguel':'Dividir o dinheiro')+'</li><li class="'+(v.checkin?'ok':'')+'">'+(v.checkin?'✓':'○')+' Check-in</li></ul>';
-    h+='<details class="volante-info"><summary>O que é o volante?</summary><p class="note">É a ideia do "Flywheel" de Jim Collins: não existe um grande empurrão que muda tudo. É a mesma ação, repetida sem falhar, que faz a roda girar cada vez mais rápido. Aqui, a ação é o sábado: dividir, fazer o check-in, guardar. Total de giros: '+v.total+'.</p></details></div></section>';
+    h+='<details class="volante-info"><summary>O que é o volante?</summary><p class="note">É a ideia do "Flywheel" de Jim Collins: não existe um grande empurrão que muda tudo. É a mesma ação, repetida sem falhar, que faz a roda girar cada vez mais rápido. Aqui, a ação é '+sab('o',0,0)+': dividir, fazer o check-in, guardar. Total de giros: '+v.total+'.</p></details></div></section>';
     return h;
   }
   function proximoPasso(){
     if(!FUND()&&!(num(S.cfg.entrada)>0)) return null;
-    var ref=satOnOrBefore(today()), k=ymd(ref), cyc=cycleOf(ref), dias=(6-today().getDay()+7)%7;
+    var ref=satOnOrBefore(today()), k=ymd(ref), cyc=cycleOf(ref), dias=(DIA()-today().getDay()+7)%7;
     if(cyc.idx>0&&!S.aportes[k]) return {ico:'💰',t:'Recebeu? Divida o dinheiro',d:'O app mostra quanto vai para cada caixinha, na ordem certa. É só seguir.',b:'Dividir agora',act:'ir-sab',k:k};
     if(cyc.idx===0&&!S.checkins[k]) return {ico:'🏠',t:'Semana do aluguel',d:'Separe o dinheiro do aluguel. Depois responda o check-in da semana.',b:'Fazer o check-in',go:'checkin'};
     if(!S.checkins[k]) return {ico:'✅',t:'Faça o check-in da semana',d:'Seis perguntinhas rápidas. Cada semana vira uma pedra no seu muro.',b:'Responder agora',go:'checkin'};
     if(num(S.saldos.arcaInvestir)>0) return {ico:'📈',t:'Tem dinheiro esperando para investir',d:'Veja como dividir '+money(S.saldos.arcaInvestir)+' entre as 4 partes da Arca.',b:'Ver a Arca',go:'arca'};
-    return {ico:'🎉',t:'Tudo em dia!',d:dias===0?'Você já fez tudo de hoje. Até o próximo sábado.':'Volte no sábado'+(dias===1?' (é amanhã).':', faltam '+dias+' dias.')+' Enquanto isso, antes de gastar, use o Quero comprar.',b:'Quero comprar…',act:'desejo-open'};
+    return {ico:'🎉',t:'Tudo em dia!',d:dias===0?'Você já fez tudo de hoje. Até o '+sab('próximo',0,0)+'.':'Volte '+sab('no',0,0)+''+(dias===1?' (é amanhã).':', faltam '+dias+' dias.')+' Enquanto isso, antes de gastar, use o Quero comprar.',b:'Quero comprar…',act:'desejo-open'};
   }
   function proximoHtml(){
     var p=proximoPasso(); if(!p) return '';
@@ -737,8 +756,8 @@
     return '<section class="card proximo" aria-labelledby="prox-t"><span class="proximo-ico" aria-hidden="true">'+p.ico+'</span><div><p class="proximo-rot">Agora</p><h2 id="prox-t">'+esc(p.t)+'</h2><p class="sub">'+esc(p.d)+'</p>'+btn+'</div></section>';
   }
   var TOUR=[
-    ['👋','Bem-vindo à Primeira Geração','Aqui o seu dinheiro vira patrimônio, um sábado de cada vez. Leva 30 segundos para entender.'],
-    ['🗓️','Sábado: quando o dinheiro cair','Abra o Sábado e diga quanto chegou. O app mostra quanto vai para cada caixinha, em ordem.'],
+    ['👋','Bem-vindo à Primeira Geração','Aqui o seu dinheiro vira patrimônio, '+sab('um',0,0)+' de cada vez. Leva 30 segundos para entender.'],
+    ['🗓️',''+sab('',1,0)+': quando o dinheiro cair','Abra '+sab('o',0,0)+' e diga quanto chegou. O app mostra quanto vai para cada caixinha, em ordem.'],
     ['✅','Check-in: toda semana','Seis perguntinhas rápidas. Cada semana feita vira uma pedra no seu muro e conta para os marcos surpresa.'],
     ['🛍️','Quero comprar: antes de gastar','Diga o que quer comprar. O app mostra quanto custa em horas de trabalho e a IA diz se vale agora.'],
     ['🏁','Pronto!','No Início sempre aparece o próximo passo. É só seguir o botão verde.']
@@ -760,13 +779,13 @@
     if(!FUND()&&!(num(S.cfg.entrada)>0)) h+='<section class="card lembrete" style="margin-top:16px"><h2>Monte a sua cascata</h2><p class="sub">Conte a sua vida financeira em poucas frases. A IA preenche, você confere e a cascata fica pronta.</p><div class="actions"><button type="button" class="main" data-act="ob-abrir">Montar minha cascata</button></div></section>';
     if(FUND()) h+=htmlInsights();
     h+=sabedoriaHtml();
-    h+='<div class="grid3"><div class="stat hl"><span>Próximo sábado</span><b>'+fmtDate(prox)+'</b><span>'+tipo+'</span></div>';
+    h+='<div class="grid3"><div class="stat hl"><span>'+sab('Próximo',1,0)+'</span><b>'+fmtDate(prox)+'</b><span>'+tipo+'</span></div>';
     h+='<div class="stat"><span>Sequência</span>'+fig('hero-streak',st.atual,String(st.atual),'int')+'<span>melhor: '+st.melhor+'</span></div>';
     h+='<div class="stat"><span>Patrimônio</span>'+fig('hero-patr',patrimonio(),compact.format(patrimonio()),'compact')+'<span>'+money(patrimonio())+'</span></div></div>';
     h+=muroHtml();
     var ref=satOnOrBefore(today());
-    if(st.ultima&&(ref-st.ultima)/864e5>=14) h+='<p class="alert red">Dois sábados seguidos sem check-in. Volte neste sábado: nunca falhar dois seguidos.</p>';
-    h+='<div class="actions"><button class="main" data-go="sabado">Abrir o sábado</button><button class="ghost" data-go="checkin">Fazer check-in</button></div>';
+    if(st.ultima&&(ref-st.ultima)/864e5>=14) h+='<p class="alert red">'+sab('Dois',1,1)+' '+ga('seguidos','seguidas')+' sem check-in. Volte '+sab('neste',0,0)+': nunca falhar dois seguidos.</p>';
+    h+='<div class="actions"><button class="main" data-go="sabado">Abrir '+sab('o',0,0)+'</button><button class="ghost" data-go="checkin">Fazer check-in</button></div>';
     var tirarH2=function(x){return x.replace(/^\s*<h2[^>]*>[\s\S]*?<\/h2>/,'')};
     var hd=desejoHtml(); h+=gaveta('inicio:desejo','Quero comprar','Veja quanto custa em trabalho antes de comprar',hd);
     var nS=sonhosLista().length; h+=gaveta('inicio:mural','Mural dos sonhos',nS+' sonho'+(nS===1?'':'s')+' com foto e meta',tirarH2(muralResumo()));
@@ -813,13 +832,13 @@
     return lembretesSabado().map(function(i){ return i.texto }).join('\n');
   }
   function dispararLembrete(){
-    if(today().getDay()!==6||new Date().getHours()<8) return;
+    if(today().getDay()!==DIA()||new Date().getHours()<8) return;
     var chave=ymd(today());
     try{ if(localStorage.getItem('portal-lembrete-sabado')===chave) return }catch(e){}
     var corpo=textoLembrete();
     if(!corpo||!window.Notification||Notification.permission!=='granted') return;
     try{
-      var n=new Notification('Sábado de manhã',{body:corpo,tag:'portal-sabado',lang:'pt-BR'});
+      var n=new Notification(sab('',1,0)+' de manhã',{body:corpo,tag:'portal-sabado',lang:'pt-BR'});
       n.onclick=function(){ window.focus(); S.tab='sabado'; view.sab=today(); render() };
       localStorage.setItem('portal-lembrete-sabado', chave);
     }catch(e){}
@@ -828,7 +847,7 @@
     clearTimeout(armarLembrete.t);
     var agora=new Date();
     var alvo=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate(),8,0,0,0);
-    var falta=(6-agora.getDay()+7)%7;
+    var falta=(DIA()-agora.getDay()+7)%7;
     if(falta===0&&agora.getHours()>=8){ dispararLembrete(); return }
     if(falta!==0) alvo.setDate(alvo.getDate()+falta);
     var espera=alvo-agora;
@@ -839,30 +858,30 @@
     var itens=lembretesSabado();
     var perm=window.Notification?Notification.permission:'unsupported';
     if(!itens.length&&perm!=='default') return '';
-    var h='<section class="lembrete" aria-label="Lembrete de sábado de manhã">';
+    var h='<section class="lembrete" aria-label="Lembrete '+sab('de',0,0)+' de manhã">';
     if(itens.length){
-      h+='<h2>Sábado de manhã</h2>';
+      h+='<h2>'+sab('',1,0)+' de manhã</h2>';
       itens.forEach(function(i){ h+='<p>'+esc(i.texto)+'</p>' });
       if(itens.some(function(i){ return i.tipo==='conf' })) h+='<div class="actions"><button type="button" class="main" data-act="lembrete-conf">Conferir com '+BANCO()+'</button></div>';
-    }else h+='<p>No sábado de manhã o aviso chega se a ARCA – a investir passar de 7 dias, a conferência passar de 30 dias ou você tirar da Reserva.</p>';
-    if(perm==='default') h+='<div class="actions"><button type="button" class="ghost" data-act="lembrete-perm">Receber este aviso no sábado de manhã</button></div>';
-    if(perm==='denied') h+='<p class="note">O aviso deste aparelho está bloqueado. O lembrete continua aqui quando você abre o sábado.</p>';
+    }else h+='<p>'+sab('No',1,0)+' de manhã o aviso chega se a ARCA – a investir passar de 7 dias, a conferência passar de 30 dias ou você tirar da Reserva.</p>';
+    if(perm==='default') h+='<div class="actions"><button type="button" class="ghost" data-act="lembrete-perm">Receber este aviso '+sab('no',0,0)+' de manhã</button></div>';
+    if(perm==='denied') h+='<p class="note">O aviso deste aparelho está bloqueado. O lembrete continua aqui quando você abre '+sab('o',0,0)+'.</p>';
     return h+'</section>';
   }
   function tSabado(){
     var d=view.sab||satOnOrAfter(today()); view.sab=d;
-    var key=ymd(d), cyc=cycleOf(d), h='<h1>Sábado</h1><p class="sub">Recebeu, executa a sua parte da cascata e faz o check-in.</p>';
+    var key=ymd(d), cyc=cycleOf(d), h='<h1>'+sab('',1,0)+'</h1><p class="sub">Recebeu, executa a sua parte da cascata e faz o check-in. <button type="button" class="link" data-act="dia-ci-abrir">Mudar o dia</button></p>';
     h+=blocoLembrete();
-    h+='<div class="week"><button class="ghost icon-btn" data-sab="-7" aria-label="Sábado anterior">←</button><h3>'+fmtLong(d)+'</h3><button class="ghost icon-btn" data-sab="7" aria-label="Próximo sábado">→</button></div>';
+    h+='<div class="week"><button class="ghost icon-btn" data-sab="-7" aria-label="'+sab('',1,0)+' anterior">←</button><h3>'+fmtLong(d)+'</h3><button class="ghost icon-btn" data-sab="7" aria-label="'+sab('Próximo',1,0)+'">→</button></div>';
     if(cyc.idx===0){
-      h+='<div class="card" style="margin-top:12px"><svg class="house" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 18 L24 6 L42 18"/><path d="M10 16 V34 H38 V16"/><path d="M20 34 V24 H28 V34"/></svg><span class="pill amber">Sábado do aluguel</span><p>Nesta semana a pedra vai para a casa. O pagamento de hoje vai para o aluguel, que vence dia 5. Sem aporte nesta semana.</p></div>';
+      h+='<div class="card" style="margin-top:12px"><svg class="house" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 18 L24 6 L42 18"/><path d="M10 16 V34 H38 V16"/><path d="M20 34 V24 H28 V34"/></svg><span class="pill amber">'+sab('',1,0)+' do aluguel</span><p>Nesta semana a pedra vai para a casa. O pagamento de hoje vai para o aluguel, que vence dia 5. Sem aporte nesta semana.</p></div>';
       h+='<div class="actions"><button class="main" data-go="checkin">Fazer check-in</button></div>';
       return h;
     }
     var w=semana(d), a=w.alloc, t=w.t, mes=cyc.mes, fii=fiiDoMes(mes);
     var bonus=cyc.idx>3;
     h+='<div class="card" style="margin-top:12px"><div class="row"><span class="pill">Cascata '+cyc.idx+(bonus?' · bônus':'')+'</span>'+(w.done?'<span class="pill seal">Feito</span>':'')+(motion.flow?'<span class="laid"><i class="stone solid is-new"></i></span>':'')+'</div>';
-    h+='<label class="field" style="margin-top:12px"><span>Quanto chegou este sábado (R$)</span><input data-rec="'+key+'" inputmode="decimal" value="'+(Math.round(w.rec*100)/100)+'"'+(w.done?' disabled':'')+'></label>';
+    h+='<label class="field" style="margin-top:12px"><span>Quanto chegou '+sab('este',0,0)+' (R$)</span><input data-rec="'+key+'" inputmode="decimal" value="'+(Math.round(w.rec*100)/100)+'"'+(w.done?' disabled':'')+'></label>';
     var L=[['consorcio','Co','var(--muted)',FUND()?'Consórcio':'Contas fixas',FUND()?'Separar para o boleto (vence ~dia 18)':'Separar para as contas fixas do mês'],['acordos','Ac','var(--muted)','Acordos',acordosTexto(mes)],
       ['lance','La','var(--amber)','Caixinha '+META(),w.t.lance>0?'Meta do mês: '+money(t.lance):'Lance completo'],['reserva','Re','var(--blue)','Caixinha Reserva',t.cheia?'Reserva cheia':'Meta do mês: '+money(t.reserva)],
       ['arca','AR','var(--green)','Caixinha ARCA – a investir','Comprar na segunda ou terça']];
@@ -872,22 +891,22 @@
     if(w.done){
       h+='<div class="list" style="margin-top:8px">';
       passos.forEach(function(l){ h+='<div class="li"><div class="tag" style="--c:'+l[2]+'">✓</div><div><b>'+esc(VERBO[l[0]])+'</b><small>'+esc(l[4])+'</small></div><div class="v num">'+money(a[l[0]])+'</div></div>'; });
-      h+='</div><p class="passo-fim">🎉 Sábado concluído. Mais um giro no seu volante.</p>';
+      h+='</div><p class="passo-fim">🎉 '+sab('',1,0)+' '+ga('concluído','concluída')+'. Mais um giro no seu volante.</p>';
       h+='<div class="actions"><button class="main" data-go="checkin">Fazer o check-in</button><button class="ghost" data-act="undo" data-k="'+key+'">Desfazer</button></div>';
     }else if(!passos.length){
       h+='<p class="note" style="margin-top:12px">Digite quanto chegou para ver os passos.</p>';
     }else{
       var n=passos.filter(function(l){return feitos[l[0]]}).length, todos=n===passos.length;
       h+='<div class="passo-barra" role="progressbar" aria-valuemin="0" aria-valuemax="'+passos.length+'" aria-valuenow="'+n+'" aria-label="Passos feitos"><i style="width:'+Math.round(n/passos.length*100)+'%"></i></div>';
-      h+='<p class="passo-conta">'+(todos?'Tudo feito! Agora é só concluir o sábado.':n+' de '+passos.length+' feito'+(passos.length===1?'':'s')+'. Toque em cada passo quando fizer a transferência.')+'</p>';
+      h+='<p class="passo-conta">'+(todos?'Tudo feito! Agora é só concluir '+sab('o',0,0)+'.':n+' de '+passos.length+' feito'+(passos.length===1?'':'s')+'. Toque em cada passo quando fizer a transferência.')+'</p>';
       h+='<ol class="passos">';
       passos.forEach(function(l,i){ var ok=!!feitos[l[0]];
         h+='<li class="passo'+(ok?' ok':'')+'"><button type="button" class="passo-btn" data-act="passo" data-k="'+key+'" data-p="'+l[0]+'" aria-pressed="'+ok+'"><span class="passo-n" style="--c:'+l[2]+'">'+(ok?'✓':(i+1))+'</span><span class="passo-txt"><b>'+esc(VERBO[l[0]])+'</b><small>'+esc(l[4])+'</small></span><span class="passo-v num">'+money(a[l[0]])+'</span></button></li>'; });
       h+='</ol>';
-      h+='<div class="actions"><button class="main grande" data-act="exec" data-k="'+key+'"'+(todos?'':' aria-disabled="true"')+'>'+(todos?'Concluir o sábado 🎉':'Concluir o sábado')+'</button></div>';
+      h+='<div class="actions"><button class="main grande" data-act="exec" data-k="'+key+'"'+(todos?'':' aria-disabled="true"')+'>'+(todos?'Concluir '+sab('o',0,0)+' 🎉':'Concluir '+sab('o',0,0)+'')+'</button></div>';
       if(!todos) h+='<p class="note">Faça os passos acima. Se já fez tudo, pode concluir direto.</p>';
     }
-    h+='<p class="note">Ciclo deste mês: entrada de '+money(S.cfg.entrada)+' dividida nos sábados de cascata.'+(FUND()?' FII do mês: '+fii+'.':'')+'</p></div>';
+    h+='<p class="note">Ciclo deste mês: entrada de '+money(S.cfg.entrada)+' dividida '+sab('nos',0,1)+' de cascata.'+(FUND()?' FII do mês: '+fii+'.':'')+'</p></div>';
     h+='<details class="card detalhes" style="margin-top:12px"><summary>Ver as metas do mês</summary><div class="list num" style="margin-top:8px">';
     [[FUND()?'Consórcio':'Contas fixas',t.consorcio],['Acordos',t.acordos],[META(),t.lance],['Reserva',t.reserva],['Investir (Arca)',t.arca]].forEach(function(x){h+='<div class="row" style="padding:6px 0;border-bottom:1px dashed var(--line)"><span>'+esc(x[0])+'</span><span>'+money(x[1])+'</span></div>'});
     h+='</div></details>';
@@ -898,7 +917,7 @@
     var d=view.ciDate||satOnOrAfter(today()); view.ciDate=d;
     var key=ymd(d), c=Object.assign({},S.checkins[key]||{},ciDraft), cyc=cycleOf(d);
     var h='<h1>Check-in</h1><p class="sub">Cinco minutos. O objetivo é aparecer.</p>';
-    h+='<div class="week"><button class="ghost icon-btn" data-ci="-7" aria-label="Sábado anterior">←</button><h3>'+fmtLong(d)+'</h3><button class="ghost icon-btn" data-ci="7" aria-label="Próximo sábado">→</button></div>';
+    h+='<div class="week"><button class="ghost icon-btn" data-ci="-7" aria-label="'+sab('',1,0)+' anterior">←</button><h3>'+fmtLong(d)+'</h3><button class="ghost icon-btn" data-ci="7" aria-label="'+sab('Próximo',1,0)+'">→</button></div>';
     h+=vozBloco();
     var vz=function(k){return view.vozCampos&&view.vozCampos[k]?' is-voz':''};
     h+='<div class="card" style="margin-top:12px"><div class="grid2">';
@@ -911,14 +930,14 @@
     h+='<label class="field'+vz('extraOrigem')+'"><span>De onde?</span><input data-ci-f="extraOrigem" value="'+esc(c.extraOrigem)+'"></label>';
     h+='<label class="field full'+vz('vitoria')+'"><span>5. Maior vitória da semana</span><input data-ci-f="vitoria" value="'+esc(c.vitoria)+'"></label>';
     h+='<label class="field full'+vz('escorreguei')+'"><span>6. Onde quase escorreguei</span><input data-ci-f="escorreguei" value="'+esc(c.escorreguei)+'"></label>';
-    h+='</div>'+(motion.festa?'<div class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>':'')+'<div class="actions"><button class="main'+(S.checkins[key]?' sealed':'')+(motion.stone&&S.checkins[key]?' is-laid':'')+'" data-act="saveci" data-k="'+key+'">'+(motion.stone&&S.checkins[key]?'<span class="laid"><i class="stone solid is-new"></i></span>':'')+(S.checkins[key]?'Atualizar check-in':'Salvar check-in')+'</button>'+(cyc.idx===0?'<span class="pill amber">Sábado do aluguel</span>':'<span class="pill">Cascata '+cyc.idx+'</span>')+'</div></div>';
+    h+='</div>'+(motion.festa?'<div class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>':'')+'<div class="actions"><button class="main'+(S.checkins[key]?' sealed':'')+(motion.stone&&S.checkins[key]?' is-laid':'')+'" data-act="saveci" data-k="'+key+'">'+(motion.stone&&S.checkins[key]?'<span class="laid"><i class="stone solid is-new"></i></span>':'')+(S.checkins[key]?'Atualizar check-in':'Salvar check-in')+'</button>'+(cyc.idx===0?'<span class="pill amber">'+sab('',1,0)+' do aluguel</span>':'<span class="pill">Cascata '+cyc.idx+'</span>')+'</div></div>';
     var ks=Object.keys(S.checkins).sort().reverse();
     var gs=ks.map(function(k){return num(S.checkins[k].gastos)}).filter(function(x){return x>0});
     if(gs.length){var media=gs.reduce(function(a,b){return a+b},0)/gs.length, sug=Math.round(media*4.33*6);
       h+='<div class="grid2" style="margin-top:12px"><div class="stat"><span>Gasto médio por semana</span><b class="num">'+money(media)+'</b></div><div class="stat"><span>Custo de vida estimado (×4,33)</span><b class="num">'+money(media*4.33)+'</b><span>meta da reserva ≈ '+money(sug)+'</span></div></div>';
       h+='<div class="actions"><button class="ghost" data-act="usemeta" data-meta="'+sug+'">Definir meta da reserva em '+money(sug)+'</button></div>';}
     h+='<h2>Histórico</h2>';
-    if(!ks.length) h+='<p class="empty">O primeiro check-in aparece aqui. Cinco minutos, neste sábado.</p>';
+    if(!ks.length) h+='<p class="empty">O primeiro check-in aparece aqui. Cinco minutos, '+sab('neste',0,0)+'.</p>';
     else{ h+='<div class="hist">'; ks.slice(0,20).forEach(function(k){var x=S.checkins[k];
       h+='<div class="card"><div class="row"><strong>'+fmtDate(parse(k))+'</strong><small class="num">'+(x.gastos?'gastos '+money(num(x.gastos)):'')+'</small></div>'+(x.vitoria?'<p><span class="k">Vitória</span>'+esc(x.vitoria)+'</p>':'')+(x.negocios?'<p><span class="k">Negócios</span>'+esc(x.negocios)+'</p>':'')+(x.mexeu==='sim'?'<p><span class="k">Caixinha</span>'+esc(x.motivo||'Mexeu')+'</p>':'')+'</div>'});
       h+='</div>'; }
@@ -942,7 +961,8 @@
     if(Array.isArray(saved.livros)) base.livros=saved.livros;
     if(Array.isArray(saved.caixinhasMov)) base.caixinhasMov=saved.caixinhasMov;
     if(Array.isArray(saved.outrasContas)) base.outrasContas=saved.outrasContas;
-    if(Array.isArray(saved.marcosVistos)) base.marcosVistos=saved.marcosVistos;
+    if(Array.isArray(saved.marcosVistos)) base.marcosVistos=saved.marcosVistos.map(function(m){return String(m).replace('sábados seguidos','semanas seguidas')});
+    if(Array.isArray(saved.diasUso)) base.diasUso=saved.diasUso;
     if(saved.passos&&typeof saved.passos==='object') base.passos=saved.passos;
     if(saved.tourVisto) base.tourVisto=true;
     if(saved.conferencia&&typeof saved.conferencia==='object'&&saved.conferencia.data) base.conferencia=saved.conferencia;
@@ -1143,17 +1163,17 @@
   }
   function eventosAuto(){
     var ev=[], ds=Object.keys(S.checkins).sort();
-    if(ds.length) ev.push({data:ds[0], titulo:'Primeiro check-in', texto:'A fundação começou neste sábado.', selo:true});
-    var best=1, cur=1, bestDate=ds[0], nomes={4:'4 sábados seguidos',12:'12 sábados seguidos',26:'26 sábados seguidos',52:'52 sábados seguidos'};
+    if(ds.length) ev.push({data:ds[0], titulo:'Primeiro check-in', texto:'A fundação começou '+sab('neste',0,0)+'.', selo:true});
+    var best=1, cur=1, bestDate=ds[0], nomes={4:'4 semanas seguidas',12:'12 semanas seguidas',26:'26 semanas seguidas',52:'52 semanas seguidas'};
     for(var i=1;i<ds.length;i++){
       var g=Math.round((parse(ds[i])-parse(ds[i-1]))/864e5);
       cur=g===7?cur+1:1;
       if(cur>best){
         best=cur; bestDate=ds[i];
-        if(nomes[cur]) ev.push({data:ds[i], titulo:nomes[cur], texto:'A sequência chegou neste sábado.', selo:cur>=12});
+        if(nomes[cur]) ev.push({data:ds[i], titulo:nomes[cur], texto:'A sequência chegou '+sab('neste',0,0)+'.', selo:cur>=12});
       }
     }
-    if(best>1&&!nomes[best]) ev.push({data:bestDate, titulo:'Recorde de sequência: '+best+' sábados', texto:'O melhor encadeamento até aqui.', selo:best>=12});
+    if(best>1&&!nomes[best]) ev.push({data:bestDate, titulo:'Recorde de sequência: '+best+' semanas', texto:'O melhor encadeamento até aqui.', selo:best>=12});
     var ap=Object.keys(S.aportes||{}).filter(function(k){return S.aportes[k]&&num(S.aportes[k].arca)>0}).sort();
     if(ap.length) ev.push({data:ap[0], titulo:'Primeira compra da ARCA', texto:'A cascata chegou na carteira.', selo:true});
     var rets=(S.movs||[]).filter(function(m){return m&&m.tipo==='ret'&&m.data&&num(m.valor)>0}).sort(function(a,b){return a.data<b.data?-1:1});
@@ -1209,7 +1229,7 @@
     h+='<label class="field full"><span>Texto curto</span><input id="tlTexto" maxlength="280" placeholder="Uma frase basta"></label>';
     h+='<label class="field"><span>Foto (opcional)</span><input id="tlFoto" type="file" accept="image/*"></label>';
     h+='</div><div class="actions"><button type="button" class="main" data-act="tl-add">Adicionar momento</button></div></div>';
-    if(!ev.length) return h+'<p class="empty">A linha começa no primeiro sábado. Check-in, marco ou um momento seu aparecem aqui.</p>';
+    if(!ev.length) return h+'<p class="empty">A linha começa no '+ga('primeiro','primeira')+' '+sab('',0,0)+'. Check-in, marco ou um momento seu aparecem aqui.</p>';
     var ano='';
     h+='<div class="tl">';
     ev.forEach(function(e){
@@ -1349,7 +1369,7 @@
     h+='<div class="card chart'+(chartOnce()?' chart-in':'')+'" style="margin-top:10px">'+lineChart(series,labels,250)+'<div class="legend">'+sc.map(function(x){return '<span><i style="background:'+x[2]+'"></i>'+x[0]+'</span>'}).join('')+'<span><i style="background:var(--amber)"></i>Meta</span><span>eixo: anos</span></div></div>';
     h+=seHtml();
     h+='<h2>Manutenção</h2><div class="card"><div class="list">';
-    [['Todo sábado','Cascata + check-in'],['Segunda ou terça','Comprar a ARCA'],['Trimestral (jan, abr, jul, out)','Checagem rápida'],['Anual (março, com o IR)','Revisar metas e ativos'],['Vender para rebalancear','Só fora de 15%–35% por ~6 meses']].forEach(function(x){h+='<div class="row" style="padding:8px 0;border-bottom:1px dashed var(--line)"><span>'+x[0]+'</span><small style="text-align:right">'+x[1]+'</small></div>'});
+    [[''+sab('Todo',1,0)+'','Cascata + check-in'],['Segunda ou terça','Comprar a ARCA'],['Trimestral (jan, abr, jul, out)','Checagem rápida'],['Anual (março, com o IR)','Revisar metas e ativos'],['Vender para rebalancear','Só fora de 15%–35% por ~6 meses']].forEach(function(x){h+='<div class="row" style="padding:8px 0;border-bottom:1px dashed var(--line)"><span>'+x[0]+'</span><small style="text-align:right">'+x[1]+'</small></div>'});
     h+='</div></div>';
     return h;
   }
@@ -1403,18 +1423,18 @@
     var acordos=[['Credor','Parcela','Primeira parcela','Parcelas']];
     (S.acordos||[]).forEach(function(a){acordos.push([a.nome,num(a.valor),a.inicio,num(a.n)])});
     abas.push(abaExcel('Acordos',acordos));
-    var checks=[['Sábado','Mexeu','Motivo','Gastos','Fora do normal','Negócios','Extra','Origem do extra','Vitória','Quase escorreguei']];
+    var checks=[['Data','Mexeu','Motivo','Gastos','Fora do normal','Negócios','Extra','Origem do extra','Vitória','Quase escorreguei']];
     Object.keys(S.checkins||{}).sort().forEach(function(k){
       var c=S.checkins[k]||{};
       checks.push([k,c.mexeu||'',c.motivo||'',c.gastos===''||c.gastos==null?'':num(c.gastos),c.foraNormal||'',c.negocios||'',c.extra===''||c.extra==null?'':num(c.extra),c.extraOrigem||'',c.vitoria||'',c.escorreguei||'']);
     });
     abas.push(abaExcel('Check-ins',checks));
-    var aportes=[['Sábado','Recebido','Consórcio','Acordos','Lance','Reserva','ARCA']];
+    var aportes=[['Data','Recebido','Consórcio','Acordos','Lance','Reserva','ARCA']];
     Object.keys(S.aportes||{}).sort().forEach(function(k){
       var a=S.aportes[k]||{};
       aportes.push([k,num(a.recebido),num(a.consorcio),num(a.acordos),num(a.lance),num(a.reserva),num(a.arca)]);
     });
-    abas.push(abaExcel('Sábados',aportes));
+    abas.push(abaExcel('Semanas',aportes));
     var negs=[['Negócio','Investido','Retorno','Saldo']];
     (S.negocios||[]).forEach(function(n){var s=negStats(n); negs.push([n,s.inv,s.ret,s.saldo])});
     abas.push(abaExcel('Negócios',negs));
@@ -1454,6 +1474,11 @@
     var dinheiroCfg={entrada:1,consorcio:1,lanceMensal:1,lanceMeta:1,reservaMeta:1,metaMilhao:1,aptoMeta:1,carroMeta:1,cambio:1};
     var qtdCfg={idade:1};
     var F=[['entrada','Entrada por mês (R$)'],['consorcio',FUND()?'Parcela do consórcio':'Contas fixas por mês'],['lanceMensal','Por mês para: '+META()],['lanceMeta','Meta: '+META()],['reservaMeta','Meta da reserva (6 meses de custo)'],['pctReserva','% da sobra para a Reserva (0 a 1)'],['taxa','Rendimento real ao ano (0,05 = 5%)'],['idade','Sua idade'],['metaMilhao','Meta de patrimônio'],['aptoMeta','Meta do apartamento'],['carroMeta','Meta do carro'],['cambio','Dólar líquido (R$)']];
+    var cDia=S.cfg.diaCheckin, auto=(cDia===''||cDia==null||cDia==='auto');
+    h+='<h2>Dia do check-in</h2><p class="note">Hoje: '+sab('',0,0)+(auto?' (o app escolhe)':'')+'. Escolha o dia em que o dinheiro cai, ou deixe o app aprender.</p><div class="chips dia-chips" role="group" aria-label="Dia do check-in">';
+    h+='<button type="button" data-act="dia-ci" data-dia="auto" aria-pressed="'+auto+'">✨ O app escolhe</button>';
+    ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].forEach(function(n,i){ h+='<button type="button" data-act="dia-ci" data-dia="'+i+'" aria-pressed="'+(!auto&&DIA()===i)+'">'+n+'</button>'; });
+    h+='</div><p class="note">'+(auto?'No automático, se você fizer o check-in várias vezes em outro dia, o app passa a usar esse dia sozinho.':'Seus check-ins e cascatas antigos vão junto para o novo dia. Nada se perde.')+'</p>';
     h+='<h2>Você</h2><div class="grid3">';
     [['nome','Seu nome'],['metaNome','Nome da sua meta principal'],['banco','Seu banco (opcional)']].forEach(function(f){
       h+='<label class="field"><span>'+f[1]+'</span><input data-cfgtxt="'+f[0]+'" maxlength="60" value="'+esc(S.cfg[f[0]]||'')+'"></label>';
@@ -1471,7 +1496,7 @@
     h+='</div>';
     if(C.cambio>0) h+='<p class="note">Com o dólar líquido de '+money(C.cambio)+', a entrada de '+money(C.entrada)+' equivale a cerca de US$ '+Math.round(C.entrada/C.cambio).toLocaleString('pt-BR')+' por mês. A cascata segue em reais.</p>';
     if(!(C.reservaMeta>0)) h+='<p class="alert">A meta da reserva ainda está em zero. Os check-ins vão mostrar o seu custo de vida real; a aba Check-in calcula uma sugestão.</p>';
-    h+='<h2>Sabedoria da semana</h2><p class="note">Um versículo curto no Início, estável de sábado a sábado.</p><div class="actions"><button type="button" class="ghost" data-act="sab-toggle" aria-pressed="'+(S.cfg.esconderSabedoria?'true':'false')+'">'+(S.cfg.esconderSabedoria?'Mostrar o versículo no Início':'Ocultar o versículo no Início')+'</button></div>';
+    h+='<h2>Sabedoria da semana</h2><p class="note">Um versículo curto no Início, estável '+sab('de',0,0)+' a '+sab('',0,0)+'.</p><div class="actions"><button type="button" class="ghost" data-act="sab-toggle" aria-pressed="'+(S.cfg.esconderSabedoria?'true':'false')+'">'+(S.cfg.esconderSabedoria?'Mostrar o versículo no Início':'Ocultar o versículo no Início')+'</button></div>';
     h+='<h2>Aparência</h2><div class="seg" style="max-width:420px"><button type="button" data-tema="sistema" aria-pressed="'+((S.tema||'sistema')==='sistema')+'">Sistema</button><button type="button" data-tema="light" aria-pressed="'+(S.tema==='light')+'">Claro</button><button type="button" data-tema="dark" aria-pressed="'+(S.tema==='dark')+'">Escuro</button></div>';
     h+='<h2>Acordos</h2><div class="card tw" tabindex="0" role="region" aria-label="Acordos"><table><thead><tr><th>Credor</th><th class="v">Parcela</th><th>1ª parcela (mês)</th><th class="v">Parcelas</th><th class="v">Dia</th><th></th></tr></thead><tbody>';
     S.acordos.forEach(function(a,i){var del=pendingDel==='a:'+i;
@@ -1483,7 +1508,7 @@
     if(FUND()){
     h+='<h2>Avisos no celular</h2><p class="note">No iPhone, o aviso só chega depois de Adicionar à tela de início. No máximo 3 por semana, de manhã até antes da noite, no fuso de Nova York. Sem alerta de cotação.</p>';
     var AV=S.avisos||{sabado:false,arca:false,contas:false,nudge:false,revisao:false};
-    [['sabado','Sábado de manhã'],['arca','Segunda, se a ARCA – a investir tiver dinheiro'],['contas','Conta que vence amanhã'],['nudge','Dois sábados sem check-in'],['revisao','Checagem trimestral e do ano']].forEach(function(x){
+    [['sabado',''+sab('',1,0)+' de manhã'],['arca','Segunda, se a ARCA – a investir tiver dinheiro'],['contas','Conta que vence amanhã'],['nudge',''+sab('Dois',1,1)+' sem check-in'],['revisao','Checagem trimestral e do ano']].forEach(function(x){
       h+='<div class="actions"><button type="button" class="aviso" data-act="aviso-toggle" data-tipo="'+x[0]+'" aria-pressed="'+(AV[x[0]]?'true':'false')+'">'+esc(x[1])+' · '+(AV[x[0]]?'Ligado':'Desligado')+'</button></div>';
     });
     h+='<div class="actions"><button type="button" class="main" data-act="push-ativar">Ativar neste aparelho</button><button type="button" class="ghost" data-act="push-parar">Desativar neste aparelho</button></div>';
@@ -1693,7 +1718,7 @@
     comprar:'Com o dinheiro que está na caixinha "ARCA – a investir", o que eu devo comprar agora e por quê, seguindo as regras da ARCA? Se a caixinha estiver vazia, diga o que vou comprar no próximo aporte.',
     negocios:'Olhe para os meus negócios e meus últimos check-ins. Onde devo concentrar energia para chegar mais rápido aos primeiros R$ 1.000 por mês?',
     noticias:'Pesquise na internet as notícias mais relevantes dos últimos 7 dias sobre os meus ativos (BOVA11/Ibovespa, HGLG11, XPML11, KNRI11, KNCR11, Tesouro IPCA+ e IVVB11/S&P 500) e sobre juros e câmbio no Brasil. Para cada um, uma linha: o que aconteceu e se isso muda algo no meu plano de longo prazo (quase sempre não muda). Termine lembrando a regra de não reagir a oscilações.',
-    semana:'Faça um resumo da minha semana com base nos últimos check-ins: hábito, gastos, vitórias e um conselho prático para o próximo sábado.'
+    semana:'Faça um resumo da minha semana com base nos últimos check-ins: hábito, gastos, vitórias e um conselho prático para o '+sab('próximo',0,0)+'.'
   };
   function tAssistente(){
     var h='<h1>Assistente IA</h1><p class="sub">Analisa a sua carteira, as caixinhas, os negócios e os check-ins com as regras do seu sistema.</p>';
@@ -1944,8 +1969,8 @@
   }
   function muroHtml(){
     var wall=muralSaturdays();
-    if(!wall) return '<p class="muro-note sub">O muro começa no primeiro sábado.</p><div class="muro" aria-label="Muro de sábados"><i class="stone"></i></div>';
-    var h='<h2>O muro</h2><div class="muro" aria-label="Muro de sábados">';
+    if(!wall) return '<p class="muro-note sub">O muro começa no '+ga('primeiro','primeira')+' '+sab('',0,0)+'.</p><div class="muro" aria-label="Muro '+sab('de',0,1)+'"><i class="stone"></i></div>';
+    var h='<h2>O muro</h2><div class="muro" aria-label="Muro '+sab('de',0,1)+'">';
     wall.days.forEach(function(k,i){
       var solid=!!S.checkins[k], newest=i===wall.days.length-1&&solid;
       h+='<i class="stone'+(solid?' solid':'')+(newest?' is-new':'')+'" title="'+k+'"></i>';
@@ -2048,9 +2073,9 @@
     return 'Boa noite';
   }
   function streakLine(st){
-    if(st.atual===1) return '1 sábado seguido';
-    if(st.atual>1) return st.atual+' sábados seguidos';
-    return 'Nenhum sábado seguido';
+    if(st.atual===1) return '1 semana seguida';
+    if(st.atual>1) return st.atual+' semanas seguidas';
+    return 'Nenhuma semana seguida';
   }
   function maybeWelcome(){
     var PG=window.PG;
@@ -2351,7 +2376,7 @@
     modal(null);
   }
   /* ---------- gavetas: cada seção vira um botão que abre (menos rolagem) ---------- */
-  var ICONE_GAV={'quero comprar':'🛍️','mural dos sonhos':'🖼️','caixinhas':'🪙','marcos':'🏅','você':'🙂','plano':'📋','trabalho':'🛠️','sabedoria da semana':'📖','aparência':'🎨','acordos':'🤝','saldos das caixinhas':'🪙','avisos no celular':'🔔','memória do lastro':'🧠','sua cascata':'🌊','as 3 fases':'🧭','sonhos':'🌟','rumo ao primeiro milhão':'🚀','e se…':'🔮','manutenção':'🔧','os 4 pilares':'🏛️','como dividir o aporte':'➗','saldos por letra':'🔤','dividendos':'💸','outras contas':'🏦','investido x retorno':'📈','histórico':'🗂️','notícias':'📰','registrar':'✍️','registrar compra':'🟢','registrar venda':'🔴','por negócio':'🏢','pergunte':'💬','o muro':'🧱','uso do lastro este mês':'📊','o que importa agora':'🎯','novo livro':'📚','mais um quadro':'🖼️'};
+  var ICONE_GAV={'dia do check-in':'📅','quero comprar':'🛍️','mural dos sonhos':'🖼️','caixinhas':'🪙','marcos':'🏅','você':'🙂','plano':'📋','trabalho':'🛠️','sabedoria da semana':'📖','aparência':'🎨','acordos':'🤝','saldos das caixinhas':'🪙','avisos no celular':'🔔','memória do lastro':'🧠','sua cascata':'🌊','as 3 fases':'🧭','sonhos':'🌟','rumo ao primeiro milhão':'🚀','e se…':'🔮','manutenção':'🔧','os 4 pilares':'🏛️','como dividir o aporte':'➗','saldos por letra':'🔤','dividendos':'💸','outras contas':'🏦','investido x retorno':'📈','histórico':'🗂️','notícias':'📰','registrar':'✍️','registrar compra':'🟢','registrar venda':'🔴','por negócio':'🏢','pergunte':'💬','o muro':'🧱','uso do lastro este mês':'📊','o que importa agora':'🎯','novo livro':'📚','mais um quadro':'🖼️'};
   function gaveta(id, titulo, resumo, corpo, icone){
     var ab=!!(view.gav&&view.gav[id]), k=String(titulo).toLowerCase().replace(/\s*·.*$/,'').trim();
     var ic=icone||ICONE_GAV[k]||'📂';
@@ -2375,7 +2400,7 @@
 
   function render(){
     applyTheme();
-    var main=FUND()?[['inicio','Início'],['sabado','Sábado'],['checkin','Check-in'],['arca','Arca'],['mercado','Mercado']]:[['inicio','Início'],['sabado','Sábado'],['checkin','Check-in'],['arca','Arca'],['futuro','Futuro']];
+    var main=FUND()?[['inicio','Início'],['sabado',sab('',1,0)],['checkin','Check-in'],['arca','Arca'],['mercado','Mercado']]:[['inicio','Início'],['sabado',sab('',1,0)],['checkin','Check-in'],['arca','Arca'],['futuro','Futuro']];
     var more=FUND()?[['caixinhas','Caixinhas'],['assistente','Assistente'],['negocios','Negócios'],['futuro','Futuro'],['ajustes','Ajustes']]:[['caixinhas','Caixinhas'],['ajustes','Ajustes']];
     if(!FUND()&&(S.tab==='mercado'||S.tab==='assistente'||S.tab==='negocios')) S.tab='inicio';
     var nav='<input class="nav-mais-input" id="nav-mais" type="checkbox">'
@@ -2503,20 +2528,23 @@
     if(d.ci){flushCi();view.ciDate=addDays(view.ciDate,+d.ci);ciDraft={};render();return}
     if(d.mexeu){flushCi();ciDraft.mexeu=d.mexeu;render();return}
     if(d.mt){view.movTipo=d.mt;render();return}
+    if(d.act==='dia-ci'){ var ant=DIA(); S.cfg.diaCheckin=d.dia==='auto'?'auto':(+d.dia); if(d.dia==='auto'&&S.cfg.diaAuto==null) S.cfg.diaAuto=ant; moverSemanas(ant); view.sab=null; view.ciDate=null; commit(); flash('Dia do check-in: '+sab('',0,0)); return}
+    if(d.act==='dia-ci-abrir'){ if(!view.gav) view.gav={}; view.gav['ajustes:dia do check-in']=true; S.tab='ajustes'; commit(); return}
     if(d.act==='perfil-foto-tirar'){ delete S.cfg.foto; commit(); flash('Foto removida'); return}
     if(d.act==='passo'||d.act==='exec'){ try{ if(navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(d.act==='exec'?[30,40,60]:15) }catch(_e){} }
     if(d.act==='passo'){ if(!S.passos) S.passos={}; var pk=S.passos[d.k]||(S.passos[d.k]={}); pk[d.p]=!pk[d.p]; commit(); return}
-    if(d.act==='exec'){view.festas=(view.festas||[]).concat([{titulo:'Giro completo no seu Volante', texto:'Cada sábado completo gira o volante. Quanto mais giros seguidos, mais impulso o seu patrimônio ganha.'}]);var dt=parse(d.k), w=semana(dt); S.aportes[d.k]={recebido:w.rec,consorcio:w.alloc.consorcio,acordos:w.alloc.acordos,lance:w.alloc.lance,reserva:w.alloc.reserva,arca:w.alloc.arca};
+    if(d.act==='exec'){view.festas=(view.festas||[]).concat([{titulo:'Giro completo no seu Volante', texto:''+sab('Cada',1,0)+' '+ga('completo','completa')+' gira o volante. Quanto mais giros seguidos, mais impulso o seu patrimônio ganha.'}]);var dt=parse(d.k), w=semana(dt); S.aportes[d.k]={recebido:w.rec,consorcio:w.alloc.consorcio,acordos:w.alloc.acordos,lance:w.alloc.lance,reserva:w.alloc.reserva,arca:w.alloc.arca};
       S.saldos.lance+=w.alloc.lance;S.saldos.reserva+=w.alloc.reserva;S.saldos.arcaInvestir+=w.alloc.arca;round();
-      anotarCaixa('lance','deposito',w.alloc.lance,d.k,'Cascata do sábado','cascata');
-      anotarCaixa('reserva','deposito',w.alloc.reserva,d.k,'Cascata do sábado','cascata');
-      anotarCaixa('arcaInvestir','deposito',w.alloc.arca,d.k,'Cascata do sábado','cascata');
+      anotarCaixa('lance','deposito',w.alloc.lance,d.k,'Cascata '+sab('do',0,0)+'','cascata');
+      anotarCaixa('reserva','deposito',w.alloc.reserva,d.k,'Cascata '+sab('do',0,0)+'','cascata');
+      anotarCaixa('arcaInvestir','deposito',w.alloc.arca,d.k,'Cascata '+sab('do',0,0)+'','cascata');
       view.rec=null;commit();flash('Cascata registrada');return}
     if(d.act==='undo'){var a=S.aportes[d.k]; if(a){var antesArca=num(S.saldos.arcaInvestir);S.saldos.lance-=a.lance;S.saldos.reserva-=a.reserva;S.saldos.arcaInvestir=Math.max(0,S.saldos.arcaInvestir-a.arca);delete S.aportes[d.k];round();
       anotarCaixa('lance','retirada',a.lance,d.k,'Desfazer cascata','cascata');
       anotarCaixa('reserva','retirada',a.reserva,d.k,'Desfazer cascata','cascata');
       anotarCaixa('arcaInvestir','retirada',antesArca-num(S.saldos.arcaInvestir),d.k,'Desfazer cascata','cascata');
       commit()}return}
+    if(d.act==='saveci'||d.act==='exec'){ if(!Array.isArray(S.diasUso)) S.diasUso=[0,0,0,0,0,0,0]; S.diasUso[new Date().getDay()]=(+S.diasUso[new Date().getDay()]||0)+1; }
     if(d.act==='saveci'){flushCi();pararMic();view.vozCampos=null;view.vozModo='off';var k2=d.k;S.checkins[k2]=Object.assign({mexeu:'não'},S.checkins[k2]||{},ciDraft);ciDraft={};commit();flash('Check-in salvo ✓');return}
     if(d.act==='voz-iniciar'){view.vozTexto='';view.vozInterim='';view.vozLeft=30;view.vozModo='ouvindo';render();ligarMic();return}
     if(d.act==='voz-parar'){concluirVoz();return}
@@ -2543,8 +2571,8 @@
     if(d.act==='lembrete-perm'){
       if(!window.Notification){flash('Este aparelho não mostra aviso.');return}
       Notification.requestPermission().then(function(p){
-        if(p==='granted'){flash('Aviso ligado. No sábado, às 8h, ele chega se houver o que dizer.'); dispararLembrete()}
-        else flash('Sem permissão. O lembrete continua na tela de sábado.');
+        if(p==='granted'){flash('Aviso ligado. '+sab('No',1,0)+', às 8h, ele chega se houver o que dizer.'); dispararLembrete()}
+        else flash('Sem permissão. O lembrete continua na tela '+sab('de',0,0)+'.');
         render();
       });
       return}
@@ -2891,7 +2919,7 @@
       if(view.ob&&view.ob.plano&&view.ob.plano.moedaRenda!=='BRL') S.cfg.cambio=view.ob.cambio;
       if(x.acordos.length) S.acordos=x.acordos.map(function(a){return {nome:String(a.nome||'Dívida').slice(0,40),valor:num(a.valor),inicio:a.inicio||ymd(today()).slice(0,7),n:Math.max(1,Math.round(num(a.n)||1))}});
       S.cfg.onboarding=true; aplicarPerfil(); view.ob=null; view.modalTipo=null; modal(null);
-      view.festas=(view.festas||[]).concat([{titulo:'Sua cascata está pronta', texto:'A fundação começou. Quando receber, abra o Sábado e siga a ordem.'}]);
+      view.festas=(view.festas||[]).concat([{titulo:'Sua cascata está pronta', texto:'A fundação começou. Quando receber, abra '+sab('o',0,0)+' e siga a ordem.'}]);
       commit(); return}
     if(d.act==='ob-abrir'){ S.cfg.onboarding=false; view.ob=null; view.modalTipo=null; render(); return}
     if(d.act==='ob-pular'){S.cfg.onboarding=true; view.ob=null; view.modalTipo=null; modal(null); commit(); return}
@@ -2922,8 +2950,9 @@
       var tinha=!!(j&&j.state&&j.state.cfg);
       if(tinha) S=mergeState(j.state); else adotarLocal();
       aplicarPerfil();
+      var aprendeu=aprenderDia();
       loaded=true; mode=(j&&j.storage)==='supabase'?'supabase':'file';
-      var antes=JSON.stringify(S.bandaFora||{});
+      var antes=aprendeu?'':JSON.stringify(S.bandaFora||{});
       atualizarBanda();
       render();
       armarLembrete();
