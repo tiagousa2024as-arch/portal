@@ -1,4 +1,5 @@
 import { gerarInsights } from "../insights/engine.ts";
+import { diaDoAcordo } from "../acordos.ts";
 import { LIMITES } from "../insights/config.ts";
 import { addDays, diasEntre, num, planoDoSabado, proximoDiaDoMes, reais, ymd } from "../insights/plano.ts";
 import type { EstadoInsights } from "../insights/types.ts";
@@ -65,7 +66,6 @@ function textoSabado(estado: EstadoInsights, hoje: Date): string | null {
 }
 
 function textoContas(estado: EstadoInsights, hoje: Date): string | null {
-  const amanha = addDays(hoje, 1);
   const textos: string[] = [];
   const bate = (data: Date) => diasEntre(hoje, data) === 1;
   const aluguel = proximoDiaDoMes(hoje, LIMITES.aluguelDia);
@@ -74,7 +74,7 @@ function textoContas(estado: EstadoInsights, hoje: Date): string | null {
     textos.push("Consórcio " + reais(num(estado.cfg?.consorcio)) + " por volta do dia " + LIMITES.consorcioDia);
   }
   for (const a of estado.acordos || []) {
-    const dia = LIMITES.acordosDia[(a.nome || "").trim().toLowerCase()];
+    const dia = diaDoAcordo(a);
     if (!dia || !a.inicio || !(num(a.n) > 0)) continue;
     const quando = proximoDiaDoMes(hoje, dia);
     if (!bate(quando)) continue;

@@ -68,8 +68,8 @@ describe("contas", () => {
     const estado = base({
       cfg: { consorcio: 400 },
       acordos: [
-        { nome: "Zema", valor: 614.81, inicio: "2026-11", n: 2 },
-        { nome: "Ipanema", valor: 53.08, inicio: "2026-10", n: 18 },
+        { nome: "Credor Alfa", valor: 600, inicio: "2026-11", n: 2, dia: 5 },
+        { nome: "Credor Gama", valor: 50, inicio: "2026-10", n: 18 },
       ],
     });
     const lista = gerarInsights(estado, dia("2026-11-01"));
@@ -77,9 +77,9 @@ describe("contas", () => {
     assert.equal(contas.length, 1);
     assert.equal(contas[0].id, "contas-7d");
     assert.equal(contas[0].severity, "atencao");
-    assert.ok(contas[0].detail.includes(reais(614.81)));
+    assert.ok(contas[0].detail.includes(reais(600)));
     assert.match(contas[0].detail, /Aluguel/);
-    assert.equal(contas[0].detail.includes("Ipanema"), false);
+    assert.equal(contas[0].detail.includes("Credor Gama"), false);
   });
 
   it("sobe para importante se a conta é amanhã", () => {
@@ -91,15 +91,15 @@ describe("contas", () => {
 });
 
 describe("acordo acabando", () => {
-  it("diz o mês em que o Zema termina e para onde o dinheiro vai", () => {
+  it("diz o mês em que o acordo termina e para onde o dinheiro vai", () => {
     const estado = base({
-      acordos: [{ nome: "Zema", valor: 614.81, inicio: "2026-11", n: 2 }],
+      acordos: [{ nome: "Credor Alfa", valor: 600, inicio: "2026-11", n: 2, dia: 5 }],
     });
     const item = achar(gerarInsights(estado, dia("2026-11-15")), "acordo-fim");
     assert.ok(item);
     assert.match(item.detail, /termina em dezembro/);
     assert.match(item.detail, /A partir de janeiro de 2027/);
-    assert.ok(item.detail.includes(reais(614.81)));
+    assert.ok(item.detail.includes(reais(600)));
     assert.match(item.detail, /Reserva/);
   });
 
@@ -107,7 +107,7 @@ describe("acordo acabando", () => {
     const estado = base({
       cfg: { reservaMeta: 1000 },
       saldos: { reserva: 1000 },
-      acordos: [{ nome: "Zema", valor: 614.81, inicio: "2026-11", n: 2 }],
+      acordos: [{ nome: "Credor Alfa", valor: 600, inicio: "2026-11", n: 2, dia: 5 }],
     });
     const item = achar(gerarInsights(estado, dia("2026-11-15")), "acordo-fim");
     assert.ok(item);

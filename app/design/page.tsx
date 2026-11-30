@@ -34,7 +34,7 @@ function Stage({ theme, title }: { theme: "light" | "dark"; title: string }) {
         </div>
         <div className="stat">
           <span>Reserva</span>
-          <b className="num">R$ 76,92</b>
+          <b className="num">R$ 1.250,00</b>
           <div className="bar" style={{ ["--c" as string]: "var(--reserve)" }}>
             <i style={{ width: "18%" }} />
           </div>

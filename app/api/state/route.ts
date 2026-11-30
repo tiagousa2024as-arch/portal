@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db, STATE_ID } from "@/lib/supabase";
 import { readLocalState, supabaseConfigured, writeLocalState } from "@/lib/state-store";
+import { completarDias } from "@/lib/acordos";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -13,7 +14,7 @@ export async function GET() {
   if (!supabaseConfigured()) {
     try {
       const state = await readLocalState();
-      return NextResponse.json({ state, storage: "file" });
+      return NextResponse.json({ state: state && typeof state === "object" ? completarDias(state as { acordos?: unknown }) : state, storage: "file" });
     } catch (e) {
       return NextResponse.json({ error: (e as Error).message }, { status: 500 });
     }
@@ -21,7 +22,8 @@ export async function GET() {
   try {
     const { data, error } = await db().from("portal_state").select("data").eq("id", STATE_ID).maybeSingle();
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json({ state: data?.data ?? null, storage: "supabase" });
+    const state = data?.data ?? null;
+    return NextResponse.json({ state: state ? completarDias(state) : null, storage: "supabase" });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

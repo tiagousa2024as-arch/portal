@@ -15,11 +15,11 @@ function prefs(over: Partial<PrefsAviso> = {}): PrefsAviso {
 
 function base(over: Partial<EstadoInsights> = {}): EstadoInsights {
   return {
-    cfg: { entrada: 9000, consorcio: 1075.68, lanceMensal: 3000, lanceMeta: 20000, reservaMeta: 0, pctReserva: 0, taxa: 0.05, ...(over.cfg || {}) },
+    cfg: { entrada: 9000, consorcio: 1000, lanceMensal: 3000, lanceMeta: 20000, reservaMeta: 0, pctReserva: 0, taxa: 0.05, ...(over.cfg || {}) },
     saldos: { lance: 1000, reserva: 500, arcaInvestir: 0, ...(over.saldos || {}) },
     acordos: over.acordos || [
-      { nome: "Zema", valor: 614.81, inicio: "2026-11", n: 2 },
-      { nome: "Recovery", valor: 84.67, inicio: "2026-10", n: 47 },
+      { nome: "Credor Alfa", valor: 600, inicio: "2026-11", n: 2, dia: 5 },
+      { nome: "Credor Beta", valor: 80, inicio: "2026-10", n: 47, dia: 25 },
     ],
     aportes: over.aportes || {},
     checkins: over.checkins || {},
@@ -43,9 +43,9 @@ describe("avisos", () => {
     assert.match(com[0].corpo, /passagem/);
     const contas = candidatos(base(), prefs({ contas: true }), dia("2026-10-04"));
     assert.match(contas[0].corpo, /Aluguel/);
-    assert.doesNotMatch(contas[0].corpo, /Zema/);
-    const recovery = candidatos(base(), prefs({ contas: true }), dia("2026-10-24"));
-    assert.match(recovery[0].corpo, /Recovery/);
+    assert.doesNotMatch(contas[0].corpo, /Credor Alfa/);
+    const beta = candidatos(base(), prefs({ contas: true }), dia("2026-10-24"));
+    assert.match(beta[0].corpo, /Credor Beta/);
   });
 
   it("o cutucão sai uma vez e a semana para em três", () => {

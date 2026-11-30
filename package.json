@@ -6,11 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --experimental-strip-types --test lib/brapi.test.ts lib/bolsa.test.ts lib/insights/engine.test.ts lib/agent/ferramentas.test.ts lib/agent/avaliar.test.ts lib/agent/uso.test.ts lib/comando/validar.test.ts lib/memoria/validar.test.ts lib/briefing/montar.test.ts lib/avisos/decidir.test.ts",
-    "eval": "node --experimental-strip-types scripts/eval-agent.mjs"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test \"lib/**/*.test.ts\" \"tests/**/*.test.ts\"",
+    "eval": "node --experimental-strip-types scripts/eval-agent.mjs",
+    "backup": "node --experimental-strip-types scripts/backup-data.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "latest",
+    "@anthropic-ai/sdk": "0.131.0",
     "@supabase/supabase-js": "^2",
     "next": "^15",
     "react": "^19",
@@ -18,8 +21,11 @@
     "web-push": "^3.6.7"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "3.3.7",
     "@types/node": "^22",
     "@types/react": "^19",
+    "eslint": "9.39.5",
+    "eslint-config-next": "15.5.29",
     "typescript": "^5"
   }
 }

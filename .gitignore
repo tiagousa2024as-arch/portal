@@ -15,3 +15,11 @@ data/sonhos/
 
 .vercel
 .env*
+
+# v2
+tsconfig.tsbuildinfo
+backups/
+playwright-report/
+test-results/
+pg-loop/.logs/
+pg-loop/.state/

@@ -24,8 +24,7 @@ export const LIMITES = {
   contasJanelaDias: 7,
   aluguelDia: 5,
   consorcioDia: 18,
-  // Ipanema não tem dia no plano. Sem dia no mapa, a conta não aparece.
-  acordosDia: { zema: 5, recovery: 25 } as Record<string, number>,
+  // O dia de cada acordo vem do campo `dia` do acordo (ver lib/acordos.ts). Sem dia, a conta não aparece.
   top: 3,
 };
 

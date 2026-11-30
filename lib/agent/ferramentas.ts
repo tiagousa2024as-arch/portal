@@ -366,7 +366,7 @@ function simulate(estado: EstadoAgente, entrada: Record<string, unknown>): unkno
     return { erro: "Faltam extra_income, monthly_contribution e real_rate." };
   }
   const extra = num(entrada.extra_income);
-  let aporte = num(entrada.monthly_contribution);
+  const aporte = num(entrada.monthly_contribution);
   let taxa = num(entrada.real_rate);
   if (taxa > 1) taxa = taxa / 100;
   if (extra < 0 || aporte < 0 || !(taxa > 0) || taxa > 0.2) return { erro: "Cenário fora do intervalo. Taxa real entre 0 e 20% ao ano." };
