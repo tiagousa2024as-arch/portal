@@ -4,6 +4,7 @@ import path from "path";
 import { z } from "zod";
 import { db } from "@/lib/supabase";
 import { supabaseConfigured } from "@/lib/state-store";
+import { inscrever, postgresConfigurado } from "@/lib/waitlist-db";
 
 export const runtime = "nodejs";
 
@@ -35,7 +36,9 @@ export async function POST(req: Request) {
   if (empresa) return NextResponse.json({ ok: true }); // robô: responde ok e não grava
 
   try {
-    if (supabaseConfigured()) {
+    if (postgresConfigurado()) {
+      await inscrever(email, origem);
+    } else if (supabaseConfigured()) {
       const { error } = await db().from("waitlist").upsert({ email, origem }, { onConflict: "email", ignoreDuplicates: true });
       if (error) throw error;
     } else {

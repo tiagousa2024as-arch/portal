@@ -9,11 +9,23 @@ function enc(s: string) {
 function toHex(buf: ArrayBuffer) {
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
-async function hmac(data: string) {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret || secret.length < 16) throw new Error("SESSION_SECRET ausente ou curto demais");
-  const key = await crypto.subtle.importKey("raw", enc(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+async function hmacCom(chave: string, data: string) {
+  const key = await crypto.subtle.importKey("raw", enc(chave), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return toHex(await crypto.subtle.sign("HMAC", key, enc(data)));
+}
+
+// Segredo da sessão: SESSION_SECRET, ou derivado (HMAC com rótulo próprio) de um segredo do servidor
+// que o projeto já tem. A derivação separa os usos: a sessão nunca usa a chave do Supabase diretamente.
+export async function segredoSessao(env: Record<string, string | undefined> = process.env): Promise<string> {
+  const proprio = env.SESSION_SECRET;
+  if (proprio && proprio.length >= 16) return proprio;
+  const base = env.SUPABASE_JWT_SECRET || env.SUPABASE_SERVICE_ROLE_KEY || env.CRON_SECRET;
+  if (!base || base.length < 16) throw new Error("SESSION_SECRET ausente ou curto demais");
+  return hmacCom(base, "primeira-geracao/session/v1");
+}
+
+async function hmac(data: string) {
+  return hmacCom(await segredoSessao(), data);
 }
 function safeEqual(a: string, b: string) {
   if (a.length !== b.length) return false;
